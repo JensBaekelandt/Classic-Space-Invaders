@@ -14,8 +14,10 @@ float g_WindowHeight{ 704.f };
 struct Projectile
 {
 	Rectf size;
+	Color4f white;
 	float speed;
 	float scale;
+	bool isActive;
 };
 struct Player
 {
@@ -34,6 +36,7 @@ struct Player
 Player g_Player{};
 float g_BeginBorder{ 100.f };
 float g_EndBorder{ 500.f };
+float g_UpperBorder{ 0.f };
 #pragma endregion
 
 #pragma region gameFunctions
@@ -52,9 +55,18 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma endregion inputHandling
 
 #pragma region myFunctionDeclarations
+//player functions
 void InitPlayer();
 void InitImage();
+void DrawPlayer();
+
+//image functions
 void DrawImage();
 void DeleteImage();
-void DrawPlayer();
+
+//projectle functions 
+void InitProjectile();
+void DrawProjectile();
+void UpdateProjectle(float elapsedSec);
+
 #pragma endregion

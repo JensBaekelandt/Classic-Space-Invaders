@@ -10,6 +10,7 @@ void Start()
 	
 	InitImage();
 	InitPlayer();
+	InitProjectile();
 	
 }
 
@@ -18,11 +19,18 @@ void Draw()
 {
 	ClearBackground(0.f, 0.f, 0.f); // Clear the background with a default color
 	DrawPlayer();
+
+	if (g_Player.playerProjectile.isActive)
+	{
+		DrawProjectile();
+	}
 }
 
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
+	UpdateProjectle(elapsedSec);
+
 }
 
 // Delete textures and free other resources here.
@@ -53,7 +61,16 @@ void OnKeyDownEvent(SDL_Keycode key)
 			g_Player.pos.x += g_Player.movementSpeed;
 		}
 	}
+
+	if (key == SDLK_SPACE && !g_Player.playerProjectile.isActive)
+	{
+		std::cout << "pew pew";
+		g_Player.playerProjectile.isActive = true;
+
+		InitProjectile();
+	}
 	
+
 
 }
 
@@ -96,9 +113,34 @@ void InitPlayer()
 void DrawPlayer()
 {
 	Rectf playerBounds{ g_Player.pos.x, g_Player.pos.y, g_Player.width * g_Player.scale, g_Player.height * g_Player.scale };
-	//DrawTexture(g_Player.image, g_Player.pos, Point2f{ g_Player.width, g_Player.height });
 	DrawTexture(g_Player.image, playerBounds);
 
+}
+void InitProjectile()
+{
+	int xOffset{ 11 };
+	int yOffset{ 18 };
+	g_Player.playerProjectile.size = Rectf{g_Player.pos.x + xOffset, g_Player.pos.y - yOffset, 3, 20 };
+	g_Player.playerProjectile.speed = 700;
+	g_Player.playerProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
+}
+void DrawProjectile()
+{
+	SetColor(g_Player.playerProjectile.white);
+	FillRect(g_Player.playerProjectile.size);
+}
+
+void UpdateProjectle(float elapsedSec)
+{
+	if (g_Player.playerProjectile.isActive)
+	{
+		g_Player.playerProjectile.size.top -=
+			g_Player.playerProjectile.speed * elapsedSec;
+	}
+	if (g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height < g_UpperBorder)
+	{
+		g_Player.playerProjectile.isActive = false;
+	}
 }
 void InitImage()
 {
