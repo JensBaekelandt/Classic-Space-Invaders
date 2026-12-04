@@ -7,10 +7,10 @@ using namespace utils;
 // Load textures and initialize other resources here.
 void Start()
 {
-	
+	//Initialising compponents
 	InitImage();
-	InitPlayer();
-	InitProjectile();
+	InitialisePlayer();
+	InitialiseProjectile();
 	InitialiseBunker();
 	InitialiseInvaders();
 }
@@ -19,9 +19,11 @@ void Start()
 void Draw()
 {
 	ClearBackground(0.f, 0.f, 0.f); // Clear the background with a default color
+	//Drawing the GameElements 
 	DrawPlayer();
 	DrawInvaders();
 	DrawBunker();
+	//Check if it's possible to launch a projectile
 	if (g_Player.playerProjectile.isActive)
 	{
 		DrawProjectile();
@@ -31,6 +33,7 @@ void Draw()
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
+	//Updating the projectile position
 	UpdateProjectle(elapsedSec);
 
 }
@@ -38,6 +41,7 @@ void Update(float elapsedSec)
 // Delete textures and free other resources here.
 void End()
 {
+	//Removing images
 	DeleteImage();
 }
 
@@ -48,7 +52,7 @@ void End()
 // Called once when a key is pressed.
 void OnKeyDownEvent(SDL_Keycode key)
 {
-
+	//Makes the player go left
 	if (key == SDLK_a || key == SDLK_q || key == SDLK_LEFT)
 	{
 		if (g_Player.pos.x > g_BeginBorder)
@@ -56,6 +60,7 @@ void OnKeyDownEvent(SDL_Keycode key)
 			g_Player.pos.x -= g_Player.movementSpeed;
 		}
 	}
+	//Makes the Player go right
 	else if (key == SDLK_d || key == SDLK_RIGHT)
 	{
 		if (g_Player.pos.x < g_EndBorder)
@@ -63,13 +68,13 @@ void OnKeyDownEvent(SDL_Keycode key)
 			g_Player.pos.x += g_Player.movementSpeed;
 		}
 	}
-
+	//Makes the player shoot
 	if (key == SDLK_SPACE && !g_Player.playerProjectile.isActive)
 	{
 		std::cout << "pew pew";
 		g_Player.playerProjectile.isActive = true;
 
-		InitProjectile();
+		InitialiseProjectile();
 	}
 	
 
@@ -154,7 +159,7 @@ void UpdateInvaders()
 
 }
 
-void InitPlayer()
+void InitialisePlayer()
 {
 	int playerOffset{ 100 };
 
@@ -173,7 +178,7 @@ void DrawPlayer()
 	DrawTexture(g_Player.image, playerBounds);
 
 }
-void InitProjectile()
+void InitialiseProjectile()
 {
 	int xOffset{ 11 };
 	int yOffset{ 18 };
