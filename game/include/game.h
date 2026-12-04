@@ -14,8 +14,10 @@ float g_WindowHeight{ 704.f };
 struct Projectile
 {
 	Rectf size;
+	Color4f white;
 	float speed;
 	float scale;
+	bool isActive;
 };
 struct Player
 {
@@ -48,6 +50,7 @@ Invaders arrInvaderOctopus[size]{ };
 Invaders arrInvaderCrab[size]{ };
 Invaders arrInvaderSquid[size]{ };
 
+float g_UpperBorder{ 0.f };
 #pragma endregion
 
 #pragma region gameFunctions
@@ -66,13 +69,24 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma endregion inputHandling
 
 #pragma region myFunctionDeclarations
+//player functions
 void InitPlayer();
 void InitImage();
+void DrawPlayer();
+
+//image functions
 void DrawImage();
 void DeleteImage();
 void DrawPlayer();
 
+//invader functions
 void InitialiseInvaders();
 void DrawInvaders();
+
+
+//projectle functions 
+void InitProjectile();
+void DrawProjectile();
+void UpdateProjectle(float elapsedSec);
 
 #pragma endregion
