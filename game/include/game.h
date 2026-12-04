@@ -47,18 +47,20 @@ struct Invaders
 #pragma endregion
 
 #pragma region myVariables
+//player variables
 Player g_Player{};
-float g_BeginBorder{ 100.f };
-float g_EndBorder{ 500.f };
-
+float g_BeginBorder{ 50.f };
+float g_EndBorder{ 540.f };
+//bunker variables
 const int g_BunkerAmount{ 4 };
 Bunker g_arrBunker[g_BunkerAmount]{};
 Texture g_imgBunker{};
+//invaders variables
 const int size{ 22 };
 Invaders arrInvaderOctopus[size]{ };
 Invaders arrInvaderCrab[size]{ };
 Invaders arrInvaderSquid[size]{ };
-
+//projectiles
 float g_UpperBorder{ 0.f };
 #pragma endregion
 
@@ -79,7 +81,7 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 
 #pragma region myFunctionDeclarations
 //player functions
-void InitPlayer();
+void InitialisePlayer();
 void InitImage();
 void DrawPlayer();
 
@@ -94,7 +96,7 @@ void DrawInvaders();
 
 
 //projectle functions 
-void InitProjectile();
+void InitialiseProjectile();
 void DrawProjectile();
 void UpdateProjectle(float elapsedSec);
 
