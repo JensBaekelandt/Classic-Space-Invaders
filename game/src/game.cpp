@@ -11,7 +11,7 @@ void Start()
 	InitImage();
 	InitPlayer();
 	InitProjectile();
-	
+	InitialiseBunker();
 	InitialiseInvaders();
 }
 
@@ -21,7 +21,7 @@ void Draw()
 	ClearBackground(0.f, 0.f, 0.f); // Clear the background with a default color
 	DrawPlayer();
 	DrawInvaders();
-
+	DrawBunker();
 	if (g_Player.playerProjectile.isActive)
 	{
 		DrawProjectile();
@@ -206,6 +206,11 @@ void InitImage()
 	{
 		std::cout << "Can not find the player texture \n";
 	}
+	imageLoaded = TextureFromFile("Bunker.png", g_imgBunker);
+	if (!imageLoaded)
+	{
+		std::cout << "Can not find the Bunker texture \n";
+	}
 }
 void DrawImage()
 {
@@ -214,5 +219,29 @@ void DrawImage()
 void DeleteImage()
 {
 	DeleteTexture(g_Player.image);
+	DeleteTexture(g_imgBunker);
+}
+
+void InitialiseBunker()
+{
+	Rectf bunkerSize{ 120 ,500,356,256 };
+	float bunkerScale{ 0.4f };
+
+	for (int i{ 0 }; i < g_BunkerAmount; i++)
+	{
+		g_arrBunker[i].image = g_imgBunker;
+		g_arrBunker[i].size.left = bunkerSize.left * i + 100;
+		g_arrBunker[i].size.top = bunkerSize.top;
+		g_arrBunker[i].size.width  = bunkerSize.width / 6;
+		g_arrBunker[i].size.height = bunkerSize.height / 6;
+		g_arrBunker[i].isActive = true;
+	}
+}
+void DrawBunker()
+{
+	for (int i{ 0 }; i < g_BunkerAmount; i++)
+	{
+		DrawTexture(g_arrBunker[i].image, g_arrBunker[i].size);
+	}
 }
 #pragma endregion

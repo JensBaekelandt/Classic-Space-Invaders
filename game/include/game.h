@@ -11,6 +11,12 @@ float g_WindowHeight{ 704.f };
 #pragma endregion gameInformation
 
 #pragma region myStructs
+struct Bunker
+{
+	Texture image;
+	Rectf size;
+	bool isActive;
+};
 struct Projectile
 {
 	Rectf size;
@@ -45,6 +51,9 @@ Player g_Player{};
 float g_BeginBorder{ 100.f };
 float g_EndBorder{ 500.f };
 
+const int g_BunkerAmount{ 4 };
+Bunker g_arrBunker[g_BunkerAmount]{};
+Texture g_imgBunker{};
 const int size{ 22 };
 Invaders arrInvaderOctopus[size]{ };
 Invaders arrInvaderCrab[size]{ };
@@ -89,4 +98,7 @@ void InitProjectile();
 void DrawProjectile();
 void UpdateProjectle(float elapsedSec);
 
+//bunker funtions 
+void InitialiseBunker();
+void DrawBunker();
 #pragma endregion
