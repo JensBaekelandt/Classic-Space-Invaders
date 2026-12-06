@@ -30,6 +30,8 @@ struct Player
 };
 struct Invaders
 {
+	Texture image;
+	Projectile InvaderProjectile;
 	Rectf hitbox;
 	int speed;
 	float scale;
@@ -43,10 +45,15 @@ Player g_Player{};
 float g_BeginBorder{ 100.f };
 float g_EndBorder{ 500.f };
 
-const int size{ 22 };
-Invaders arrInvaderOctopus[size]{ };
-Invaders arrInvaderCrab[size]{ };
-Invaders arrInvaderSquid[size]{ };
+const int g_Size{ 22 };
+float g_MovementSpeedInvaders{0.5f};
+Texture g_Octopus{};
+Texture g_Crab{};
+Texture g_Squid{};
+
+Invaders arrInvaderOctopus[g_Size]{ };
+Invaders arrInvaderCrab[g_Size]{ };
+Invaders arrInvaderSquid[g_Size]{ };
 
 #pragma endregion
 
@@ -74,5 +81,6 @@ void DrawPlayer();
 
 void InitialiseInvaders();
 void DrawInvaders();
+void UpdateInvaders();
 
 #pragma endregion

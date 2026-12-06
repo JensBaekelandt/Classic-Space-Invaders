@@ -25,6 +25,7 @@ void Draw()
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
+	UpdateInvaders();
 }
 
 // Delete textures and free other resources here.
@@ -87,25 +88,28 @@ void InitialiseInvaders()
 	const float scaleInvaders{ 22.f };
 	const int spaceBetweenInvaders{ 44 };
 
-	for (int i = 0; i < size; i++) {
+	for (int i = 0; i < g_Size; i++) {
 
-		arrInvaderOctopus[i].scale = scaleInvaders;
-		arrInvaderOctopus[i].hitbox.left = spaceBetweenInvaders * i;
-		arrInvaderOctopus[i].hitbox.top;
-		arrInvaderOctopus[i].hitbox.width = arrInvaderOctopus[i].scale;
-		arrInvaderOctopus[i].hitbox.height = arrInvaderOctopus[i].scale;
+		arrInvaderSquid[i].scale = scaleInvaders;
+		arrInvaderSquid[i].hitbox.left = spaceBetweenInvaders * i;
+		arrInvaderSquid[i].hitbox.top;
+		arrInvaderSquid[i].hitbox.width = arrInvaderSquid[i].scale;
+		arrInvaderSquid[i].hitbox.height = arrInvaderSquid[i].scale;
+		arrInvaderSquid[i].image = g_Squid;
 
 		arrInvaderCrab[i].scale = scaleInvaders;
 		arrInvaderCrab[i].hitbox.left = spaceBetweenInvaders * i;
 		arrInvaderCrab[i].hitbox.top = spaceBetweenInvaders * 2;
 		arrInvaderCrab[i].hitbox.width = arrInvaderCrab[i].scale;
 		arrInvaderCrab[i].hitbox.height = arrInvaderCrab[i].scale;
+		arrInvaderCrab[i].image = g_Crab;
 
-		arrInvaderSquid[i].scale = scaleInvaders;
-		arrInvaderSquid[i].hitbox.left = spaceBetweenInvaders * i;
-		arrInvaderSquid[i].hitbox.top = spaceBetweenInvaders * 4;
-		arrInvaderSquid[i].hitbox.width = arrInvaderSquid[i].scale;
-		arrInvaderSquid[i].hitbox.height = arrInvaderSquid[i].scale;
+		arrInvaderOctopus[i].scale = scaleInvaders;
+		arrInvaderOctopus[i].hitbox.left = spaceBetweenInvaders * i;
+		arrInvaderOctopus[i].hitbox.top = spaceBetweenInvaders * 4;
+		arrInvaderOctopus[i].hitbox.width = arrInvaderOctopus[i].scale;
+		arrInvaderOctopus[i].hitbox.height = arrInvaderOctopus[i].scale;
+		arrInvaderOctopus[i].image = g_Octopus;
 
 		if (i > 10)
 		{
@@ -123,18 +127,44 @@ void InitialiseInvaders()
 
 void DrawInvaders() 
 {
-	SetColor(0.f, 1.f, 0.f, 1.f);
-	for (int i = 0; i < size; i++) {
-		FillRect(arrInvaderOctopus[i].hitbox);
-		FillRect(arrInvaderCrab[i].hitbox);
-		FillRect(arrInvaderSquid[i].hitbox);
+	for (int i = 0; i < g_Size; i++) 
+	{
+		DrawTexture(arrInvaderSquid[i].image, arrInvaderSquid[i].hitbox);
+		DrawTexture(arrInvaderCrab[i].image, arrInvaderCrab[i].hitbox);
+		DrawTexture(arrInvaderOctopus[i].image, arrInvaderOctopus[i].hitbox);
 	}
 
 };
 
 void UpdateInvaders() 
 {
+	bool hitEdge{ false };
+	for (int i = 0; i < g_Size; i++)
+	{
+		arrInvaderSquid[i].hitbox.left += g_MovementSpeedInvaders;
+		arrInvaderCrab[i].hitbox.left += g_MovementSpeedInvaders;
+		arrInvaderOctopus[i].hitbox.left += g_MovementSpeedInvaders;
 
+		if (arrInvaderSquid[i].hitbox.left + arrInvaderSquid[i].hitbox.width == g_WindowWidth ||
+			arrInvaderCrab[i].hitbox.left + arrInvaderCrab[i].hitbox.width == g_WindowWidth ||
+			arrInvaderOctopus[i].hitbox.left + arrInvaderOctopus[i].hitbox.width == g_WindowWidth ||
+			arrInvaderSquid[i].hitbox.left == 0 ||
+			arrInvaderCrab[i].hitbox.left == 0 ||
+			arrInvaderOctopus[i].hitbox.left == 0)
+		{
+			hitEdge = true;
+		}
+	}
+	if (hitEdge)
+	{
+		for (int i = 0; i < g_Size; i++)
+		{
+			arrInvaderSquid[i].hitbox.top += 22;
+			arrInvaderCrab[i].hitbox.top += 22;
+			arrInvaderOctopus[i].hitbox.top += 22;
+		}
+		g_MovementSpeedInvaders = -g_MovementSpeedInvaders;
+	}
 }
 
 void InitPlayer()
@@ -163,6 +193,24 @@ void InitImage()
 	if (!imageLoaded)
 	{
 		std::cout << "Can not find the player texture \n";
+	}
+
+	imageLoaded = TextureFromFile("Octopus.png", g_Octopus);
+	if (!imageLoaded)
+	{
+		std::cout << "Can not find the InvaderOctopus texture \n";
+	}
+
+	imageLoaded = TextureFromFile("Crab.png", g_Crab);
+	if (!imageLoaded)
+	{
+		std::cout << "Can not find the InvaderOctopus texture \n";
+	}
+
+	imageLoaded = TextureFromFile("Squid.png", g_Squid);
+	if (!imageLoaded)
+	{
+		std::cout << "Can not find the InvaderOctopus texture \n";
 	}
 }
 void DrawImage()
