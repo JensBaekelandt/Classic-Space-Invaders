@@ -7,10 +7,11 @@ using namespace utils;
 // Load textures and initialize other resources here.
 void Start()
 {
-	
+	//Initialising compponents
 	InitImage();
-	InitPlayer();
-	
+	InitialisePlayer();
+	InitialiseProjectile();
+	InitialiseBunker();
 	InitialiseInvaders();
 }
 
@@ -18,19 +19,30 @@ void Start()
 void Draw()
 {
 	ClearBackground(0.f, 0.f, 0.f); // Clear the background with a default color
+	//Drawing the GameElements 
 	DrawPlayer();
 	DrawInvaders();
+	DrawBunker();
+	//Check if it's possible to launch a projectile
+	if (g_Player.playerProjectile.isActive)
+	{
+		DrawProjectile();
+	}
 }
 
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
+	//Updating the projectile position
+	UpdateProjectle(elapsedSec);
+
 	UpdateInvaders();
 }
 
 // Delete textures and free other resources here.
 void End()
 {
+	//Removing images
 	DeleteImage();
 }
 
@@ -41,7 +53,7 @@ void End()
 // Called once when a key is pressed.
 void OnKeyDownEvent(SDL_Keycode key)
 {
-
+	//Makes the player go left
 	if (key == SDLK_a || key == SDLK_q || key == SDLK_LEFT)
 	{
 		if (g_Player.pos.x > g_BeginBorder)
@@ -49,6 +61,7 @@ void OnKeyDownEvent(SDL_Keycode key)
 			g_Player.pos.x -= g_Player.movementSpeed;
 		}
 	}
+	//Makes the Player go right
 	else if (key == SDLK_d || key == SDLK_RIGHT)
 	{
 		if (g_Player.pos.x < g_EndBorder)
@@ -56,7 +69,16 @@ void OnKeyDownEvent(SDL_Keycode key)
 			g_Player.pos.x += g_Player.movementSpeed;
 		}
 	}
+	//Makes the player shoot
+	if (key == SDLK_SPACE && !g_Player.playerProjectile.isActive)
+	{
+		std::cout << "pew pew";
+		g_Player.playerProjectile.isActive = true;
+
+		InitialiseProjectile();
+	}
 	
+
 
 }
 
@@ -88,7 +110,7 @@ void InitialiseInvaders()
 	const float scaleInvaders{ 22.f };
 	const int spaceBetweenInvaders{ 44 };
 
-	for (int i = 0; i < g_Size; i++) {
+	for (int i = 0; i < size; i++) {
 
 		arrInvaderSquid[i].scale = scaleInvaders;
 		arrInvaderSquid[i].hitbox.left = spaceBetweenInvaders * i;
@@ -127,7 +149,7 @@ void InitialiseInvaders()
 
 void DrawInvaders() 
 {
-	for (int i = 0; i < g_Size; i++) 
+	for (int i = 0; i < size; i++)
 	{
 		DrawTexture(arrInvaderSquid[i].image, arrInvaderSquid[i].hitbox);
 		DrawTexture(arrInvaderCrab[i].image, arrInvaderCrab[i].hitbox);
@@ -139,7 +161,7 @@ void DrawInvaders()
 void UpdateInvaders() 
 {
 	bool hitEdge{ false };
-	for (int i = 0; i < g_Size; i++)
+	for (int i = 0; i < size; i++)
 	{
 		arrInvaderSquid[i].hitbox.left += g_MovementSpeedInvaders;
 		arrInvaderCrab[i].hitbox.left += g_MovementSpeedInvaders;
@@ -157,7 +179,7 @@ void UpdateInvaders()
 	}
 	if (hitEdge)
 	{
-		for (int i = 0; i < g_Size; i++)
+		for (int i = 0; i < size; i++)
 		{
 			arrInvaderSquid[i].hitbox.top += 22;
 			arrInvaderCrab[i].hitbox.top += 22;
@@ -167,7 +189,7 @@ void UpdateInvaders()
 	}
 }
 
-void InitPlayer()
+void InitialisePlayer()
 {
 	int playerOffset{ 100 };
 
@@ -183,9 +205,34 @@ void InitPlayer()
 void DrawPlayer()
 {
 	Rectf playerBounds{ g_Player.pos.x, g_Player.pos.y, g_Player.width * g_Player.scale, g_Player.height * g_Player.scale };
-	//DrawTexture(g_Player.image, g_Player.pos, Point2f{ g_Player.width, g_Player.height });
 	DrawTexture(g_Player.image, playerBounds);
 
+}
+void InitialiseProjectile()
+{
+	int xOffset{ 11 };
+	int yOffset{ 18 };
+	g_Player.playerProjectile.size = Rectf{g_Player.pos.x + xOffset, g_Player.pos.y - yOffset, 3, 20 };
+	g_Player.playerProjectile.speed = 700;
+	g_Player.playerProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
+}
+void DrawProjectile()
+{
+	SetColor(g_Player.playerProjectile.white);
+	FillRect(g_Player.playerProjectile.size);
+}
+
+void UpdateProjectle(float elapsedSec)
+{
+	if (g_Player.playerProjectile.isActive)
+	{
+		g_Player.playerProjectile.size.top -=
+			g_Player.playerProjectile.speed * elapsedSec;
+	}
+	if (g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height < g_UpperBorder)
+	{
+		g_Player.playerProjectile.isActive = false;
+	}
 }
 void InitImage()
 {
@@ -194,7 +241,11 @@ void InitImage()
 	{
 		std::cout << "Can not find the player texture \n";
 	}
-
+	imageLoaded = TextureFromFile("Bunker.png", g_imgBunker);
+	if (!imageLoaded)
+	{
+		std::cout << "Can not find the Bunker texture \n";
+	}
 	imageLoaded = TextureFromFile("Octopus.png", g_Octopus);
 	if (!imageLoaded)
 	{
@@ -220,5 +271,29 @@ void DrawImage()
 void DeleteImage()
 {
 	DeleteTexture(g_Player.image);
+	DeleteTexture(g_imgBunker);
+}
+
+void InitialiseBunker()
+{
+	Rectf bunkerSize{ 120 ,500,356,256 };
+	float bunkerScale{ 0.4f };
+
+	for (int i{ 0 }; i < g_BunkerAmount; i++)
+	{
+		g_arrBunker[i].image = g_imgBunker;
+		g_arrBunker[i].size.left = bunkerSize.left * i + 100;
+		g_arrBunker[i].size.top = bunkerSize.top;
+		g_arrBunker[i].size.width  = bunkerSize.width / 6;
+		g_arrBunker[i].size.height = bunkerSize.height / 6;
+		g_arrBunker[i].isActive = true;
+	}
+}
+void DrawBunker()
+{
+	for (int i{ 0 }; i < g_BunkerAmount; i++)
+	{
+		DrawTexture(g_arrBunker[i].image, g_arrBunker[i].size);
+	}
 }
 #pragma endregion

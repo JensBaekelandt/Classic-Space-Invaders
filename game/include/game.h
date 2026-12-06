@@ -11,11 +11,19 @@ float g_WindowHeight{ 704.f };
 #pragma endregion gameInformation
 
 #pragma region myStructs
+struct Bunker
+{
+	Texture image;
+	Rectf size;
+	bool isActive;
+};
 struct Projectile
 {
 	Rectf size;
+	Color4f white;
 	float speed;
 	float scale;
+	bool isActive;
 };
 struct Player
 {
@@ -41,19 +49,26 @@ struct Invaders
 #pragma endregion
 
 #pragma region myVariables
+//player variables
 Player g_Player{};
-float g_BeginBorder{ 100.f };
-float g_EndBorder{ 500.f };
-
-const int g_Size{ 22 };
-float g_MovementSpeedInvaders{0.5f};
+float g_BeginBorder{ 50.f };
+float g_EndBorder{ 540.f };
+//bunker variables
+const int g_BunkerAmount{ 4 };
+Bunker g_arrBunker[g_BunkerAmount]{};
+Texture g_imgBunker{};
+//invaders variables
+const int size{ 22 };
+float g_MovementSpeedInvaders{ 0.5f };
 Texture g_Octopus{};
 Texture g_Crab{};
 Texture g_Squid{};
+Invaders arrInvaderOctopus[size]{ };
+Invaders arrInvaderCrab[size]{ };
+Invaders arrInvaderSquid[size]{ };
+//projectiles
+float g_UpperBorder{ 0.f };
 
-Invaders arrInvaderOctopus[g_Size]{ };
-Invaders arrInvaderCrab[g_Size]{ };
-Invaders arrInvaderSquid[g_Size]{ };
 
 #pragma endregion
 
@@ -73,14 +88,28 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma endregion inputHandling
 
 #pragma region myFunctionDeclarations
-void InitPlayer();
+//player functions
+void InitialisePlayer();
 void InitImage();
+void DrawPlayer();
+
+//image functions
 void DrawImage();
 void DeleteImage();
 void DrawPlayer();
 
+//invader functions
 void InitialiseInvaders();
 void DrawInvaders();
 void UpdateInvaders();
 
+
+//projectle functions 
+void InitialiseProjectile();
+void DrawProjectile();
+void UpdateProjectle(float elapsedSec);
+
+//bunker funtions 
+void InitialiseBunker();
+void DrawBunker();
 #pragma endregion
