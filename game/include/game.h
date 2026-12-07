@@ -16,6 +16,7 @@ struct Bunker
 	Texture image;
 	Rectf size;
 	bool isActive;
+	int Durability;
 };
 struct Projectile
 {
@@ -112,4 +113,5 @@ void UpdateProjectle(float elapsedSec);
 //bunker funtions 
 void InitialiseBunker();
 void DrawBunker();
+void BunkerCollision();
 #pragma endregion
