@@ -110,10 +110,10 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 #pragma region myFunctionDefinitions
 void InitialiseInvaders()
 {
-	const float scaleInvaders{ 22.f };
+	const float scaleInvaders{ 32.f };
 	const int spaceBetweenInvaders{ 44 };
 
-	for (int i = 0; i < size; i++) {
+	for (int i = 0; i < g_InvaderSize; i++) {
 
 		arrInvaderSquid[i].scale = scaleInvaders;
 		arrInvaderSquid[i].hitbox.left = spaceBetweenInvaders * i;
@@ -155,7 +155,7 @@ void InitialiseInvaders()
 
 void DrawInvaders() 
 {
-	for (int i = 0; i < size; i++)
+	for (int i = 0; i < g_InvaderSize; i++)
 	{
 		if(arrInvaderSquid[i].isActive)
 		{
@@ -176,25 +176,25 @@ void DrawInvaders()
 void UpdateInvaders() 
 {
 	bool hitEdge{ false };
-	for (int i = 0; i < size; i++)
+	for (int i = 0; i < g_InvaderSize; i++)
 	{
 		arrInvaderSquid[i].hitbox.left += g_MovementSpeedInvaders;
 		arrInvaderCrab[i].hitbox.left += g_MovementSpeedInvaders;
 		arrInvaderOctopus[i].hitbox.left += g_MovementSpeedInvaders;
 
-		if (arrInvaderSquid[i].hitbox.left + arrInvaderSquid[i].hitbox.width == g_WindowWidth ||
-			arrInvaderCrab[i].hitbox.left + arrInvaderCrab[i].hitbox.width == g_WindowWidth ||
-			arrInvaderOctopus[i].hitbox.left + arrInvaderOctopus[i].hitbox.width == g_WindowWidth ||
-			arrInvaderSquid[i].hitbox.left == 0 ||
-			arrInvaderCrab[i].hitbox.left == 0 ||
-			arrInvaderOctopus[i].hitbox.left == 0)
+		if (arrInvaderSquid[i].hitbox.left + arrInvaderSquid[i].hitbox.width >= g_WindowWidth ||
+			arrInvaderCrab[i].hitbox.left + arrInvaderCrab[i].hitbox.width >= g_WindowWidth ||
+			arrInvaderOctopus[i].hitbox.left + arrInvaderOctopus[i].hitbox.width >= g_WindowWidth ||
+			arrInvaderSquid[i].hitbox.left <= 0 ||
+			arrInvaderCrab[i].hitbox.left <= 0 ||
+			arrInvaderOctopus[i].hitbox.left <= 0)
 		{
 			hitEdge = true;
 		}
 	}
 	if (hitEdge)
 	{
-		for (int i = 0; i < size; i++)
+		for (int i = 0; i < g_InvaderSize; i++)
 		{
 			arrInvaderSquid[i].hitbox.top += 22;
 			arrInvaderCrab[i].hitbox.top += 22;
@@ -205,7 +205,7 @@ void UpdateInvaders()
 }
 void InvaderCollision(Invaders arrinvader[])
 {
-	for (int i{ 0 }; i < size; i++)
+	for (int i{ 0 }; i < g_InvaderSize; i++)
 	{
 		if (g_Player.playerProjectile.isActive && arrinvader[i].isActive
 			&& g_Player.playerProjectile.size.left < arrinvader[i].hitbox.left + arrinvader[i].hitbox.width
