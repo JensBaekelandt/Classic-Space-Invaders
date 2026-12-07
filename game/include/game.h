@@ -45,6 +45,7 @@ struct Invaders
 	int speed;
 	float scale;
 	int desendingTime;
+	bool isActive;
 };
 
 #pragma endregion
@@ -59,14 +60,14 @@ const int g_BunkerAmount{ 4 };
 Bunker g_arrBunker[g_BunkerAmount]{};
 Texture g_imgBunker{};
 //invaders variables
-const int size{ 22 };
-float g_MovementSpeedInvaders{ 0.5f };
+const int g_InvaderSize{ 22 };
+float g_MovementSpeedInvaders{ 0.1f };
 Texture g_Octopus{};
 Texture g_Crab{};
 Texture g_Squid{};
-Invaders arrInvaderOctopus[size]{ };
-Invaders arrInvaderCrab[size]{ };
-Invaders arrInvaderSquid[size]{ };
+Invaders arrInvaderOctopus[g_InvaderSize]{ };
+Invaders arrInvaderCrab[g_InvaderSize]{ };
+Invaders arrInvaderSquid[g_InvaderSize]{ };
 //projectiles
 float g_UpperBorder{ 0.f };
 
@@ -103,7 +104,7 @@ void DrawPlayer();
 void InitialiseInvaders();
 void DrawInvaders();
 void UpdateInvaders();
-
+void InvaderCollision(Invaders arrinvader[]);
 
 //projectle functions 
 void InitialiseProjectile();

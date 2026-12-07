@@ -36,7 +36,9 @@ void Update(float elapsedSec)
 	//Updating the projectile position
 	UpdateProjectle(elapsedSec);
 	BunkerCollision();
-
+	InvaderCollision(arrInvaderSquid);
+	InvaderCollision(arrInvaderCrab);
+	InvaderCollision(arrInvaderOctopus);
 	UpdateInvaders();
 }
 
@@ -108,10 +110,10 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 #pragma region myFunctionDefinitions
 void InitialiseInvaders()
 {
-	const float scaleInvaders{ 22.f };
+	const float scaleInvaders{ 32.f };
 	const int spaceBetweenInvaders{ 44 };
 
-	for (int i = 0; i < size; i++) {
+	for (int i = 0; i < g_InvaderSize; i++) {
 
 		arrInvaderSquid[i].scale = scaleInvaders;
 		arrInvaderSquid[i].hitbox.left = spaceBetweenInvaders * i;
@@ -119,6 +121,7 @@ void InitialiseInvaders()
 		arrInvaderSquid[i].hitbox.width = arrInvaderSquid[i].scale;
 		arrInvaderSquid[i].hitbox.height = arrInvaderSquid[i].scale;
 		arrInvaderSquid[i].image = g_Squid;
+		arrInvaderSquid[i].isActive = true;
 
 		arrInvaderCrab[i].scale = scaleInvaders;
 		arrInvaderCrab[i].hitbox.left = spaceBetweenInvaders * i;
@@ -126,6 +129,7 @@ void InitialiseInvaders()
 		arrInvaderCrab[i].hitbox.width = arrInvaderCrab[i].scale;
 		arrInvaderCrab[i].hitbox.height = arrInvaderCrab[i].scale;
 		arrInvaderCrab[i].image = g_Crab;
+		arrInvaderCrab[i].isActive = true;
 
 		arrInvaderOctopus[i].scale = scaleInvaders;
 		arrInvaderOctopus[i].hitbox.left = spaceBetweenInvaders * i;
@@ -133,6 +137,7 @@ void InitialiseInvaders()
 		arrInvaderOctopus[i].hitbox.width = arrInvaderOctopus[i].scale;
 		arrInvaderOctopus[i].hitbox.height = arrInvaderOctopus[i].scale;
 		arrInvaderOctopus[i].image = g_Octopus;
+		arrInvaderOctopus[i].isActive = true;
 
 		if (i > 10)
 		{
@@ -150,11 +155,20 @@ void InitialiseInvaders()
 
 void DrawInvaders() 
 {
-	for (int i = 0; i < size; i++)
+	for (int i = 0; i < g_InvaderSize; i++)
 	{
-		DrawTexture(arrInvaderSquid[i].image, arrInvaderSquid[i].hitbox);
-		DrawTexture(arrInvaderCrab[i].image, arrInvaderCrab[i].hitbox);
-		DrawTexture(arrInvaderOctopus[i].image, arrInvaderOctopus[i].hitbox);
+		if(arrInvaderSquid[i].isActive)
+		{
+			DrawTexture(arrInvaderSquid[i].image, arrInvaderSquid[i].hitbox);
+		}
+		if (arrInvaderCrab[i].isActive)
+		{
+			DrawTexture(arrInvaderCrab[i].image, arrInvaderCrab[i].hitbox);
+		}
+		if (arrInvaderOctopus[i].isActive)
+		{
+			DrawTexture(arrInvaderOctopus[i].image, arrInvaderOctopus[i].hitbox);
+		}
 	}
 
 };
@@ -162,25 +176,25 @@ void DrawInvaders()
 void UpdateInvaders() 
 {
 	bool hitEdge{ false };
-	for (int i = 0; i < size; i++)
+	for (int i = 0; i < g_InvaderSize; i++)
 	{
 		arrInvaderSquid[i].hitbox.left += g_MovementSpeedInvaders;
 		arrInvaderCrab[i].hitbox.left += g_MovementSpeedInvaders;
 		arrInvaderOctopus[i].hitbox.left += g_MovementSpeedInvaders;
 
-		if (arrInvaderSquid[i].hitbox.left + arrInvaderSquid[i].hitbox.width == g_WindowWidth ||
-			arrInvaderCrab[i].hitbox.left + arrInvaderCrab[i].hitbox.width == g_WindowWidth ||
-			arrInvaderOctopus[i].hitbox.left + arrInvaderOctopus[i].hitbox.width == g_WindowWidth ||
-			arrInvaderSquid[i].hitbox.left == 0 ||
-			arrInvaderCrab[i].hitbox.left == 0 ||
-			arrInvaderOctopus[i].hitbox.left == 0)
+		if (arrInvaderSquid[i].hitbox.left + arrInvaderSquid[i].hitbox.width >= g_WindowWidth ||
+			arrInvaderCrab[i].hitbox.left + arrInvaderCrab[i].hitbox.width >= g_WindowWidth ||
+			arrInvaderOctopus[i].hitbox.left + arrInvaderOctopus[i].hitbox.width >= g_WindowWidth ||
+			arrInvaderSquid[i].hitbox.left <= 0 ||
+			arrInvaderCrab[i].hitbox.left <= 0 ||
+			arrInvaderOctopus[i].hitbox.left <= 0)
 		{
 			hitEdge = true;
 		}
 	}
 	if (hitEdge)
 	{
-		for (int i = 0; i < size; i++)
+		for (int i = 0; i < g_InvaderSize; i++)
 		{
 			arrInvaderSquid[i].hitbox.top += 22;
 			arrInvaderCrab[i].hitbox.top += 22;
@@ -188,6 +202,22 @@ void UpdateInvaders()
 		}
 		g_MovementSpeedInvaders = -g_MovementSpeedInvaders;
 	}
+}
+void InvaderCollision(Invaders arrinvader[])
+{
+	for (int i{ 0 }; i < g_InvaderSize; i++)
+	{
+		if (g_Player.playerProjectile.isActive && arrinvader[i].isActive
+			&& g_Player.playerProjectile.size.left < arrinvader[i].hitbox.left + arrinvader[i].hitbox.width
+			&& g_Player.playerProjectile.size.left + g_Player.playerProjectile.size.width > arrinvader[i].hitbox.left
+			&& g_Player.playerProjectile.size.top < arrinvader[i].hitbox.top + arrinvader[i].hitbox.height
+			&& g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height > arrinvader[i].hitbox.top)
+		{
+			g_Player.playerProjectile.isActive = false;
+			arrinvader[i].isActive = false;
+		}
+	}
+
 }
 
 void InitialisePlayer()
