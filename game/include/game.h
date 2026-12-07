@@ -45,6 +45,7 @@ struct Invaders
 	int speed;
 	float scale;
 	int desendingTime;
+	bool isActive;
 };
 
 #pragma endregion
@@ -103,7 +104,7 @@ void DrawPlayer();
 void InitialiseInvaders();
 void DrawInvaders();
 void UpdateInvaders();
-
+void InvaderCollision(Invaders arrinvader[]);
 
 //projectle functions 
 void InitialiseProjectile();
