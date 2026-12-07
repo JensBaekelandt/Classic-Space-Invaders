@@ -98,7 +98,6 @@ void DrawPlayer();
 //image functions
 void DrawImage();
 void DeleteImage();
-void DrawPlayer();
 
 //invader functions
 void InitialiseInvaders();
