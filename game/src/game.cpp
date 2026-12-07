@@ -35,6 +35,7 @@ void Update(float elapsedSec)
 {
 	//Updating the projectile position
 	UpdateProjectle(elapsedSec);
+	BunkerCollision();
 
 	UpdateInvaders();
 }
@@ -229,6 +230,7 @@ void UpdateProjectle(float elapsedSec)
 		g_Player.playerProjectile.size.top -=
 			g_Player.playerProjectile.speed * elapsedSec;
 	}
+
 	if (g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height < g_UpperBorder)
 	{
 		g_Player.playerProjectile.isActive = false;
@@ -287,13 +289,38 @@ void InitialiseBunker()
 		g_arrBunker[i].size.width  = bunkerSize.width / 6;
 		g_arrBunker[i].size.height = bunkerSize.height / 6;
 		g_arrBunker[i].isActive = true;
+		g_arrBunker[i].Durability = 4;
 	}
 }
 void DrawBunker()
 {
+	
 	for (int i{ 0 }; i < g_BunkerAmount; i++)
 	{
-		DrawTexture(g_arrBunker[i].image, g_arrBunker[i].size);
+		if (g_arrBunker[i].isActive)
+		{
+			DrawTexture(g_arrBunker[i].image, g_arrBunker[i].size);
+		}
 	}
+}
+void BunkerCollision()
+{
+	for (int i{ 0 }; i < g_BunkerAmount; i++)
+	{
+		if (g_Player.playerProjectile.isActive && g_arrBunker[i].isActive
+			&& g_Player.playerProjectile.size.left < g_arrBunker[i].size.left + g_arrBunker[i].size.width 
+			&& g_Player.playerProjectile.size.left + g_Player.playerProjectile.size.width > g_arrBunker[i].size.left
+			&& g_Player.playerProjectile.size.top < g_arrBunker[i].size.top + g_arrBunker[i].size.height 
+			&& g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height > g_arrBunker[i].size.top)
+		{
+			g_Player.playerProjectile.isActive = false;
+			g_arrBunker[i].Durability--;
+			if (g_arrBunker[i].Durability <= 0)
+			{
+				g_arrBunker[i].isActive = false;
+			}
+		}
+	}
+	
 }
 #pragma endregion
