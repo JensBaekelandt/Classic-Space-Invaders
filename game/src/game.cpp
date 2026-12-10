@@ -81,8 +81,6 @@ void OnKeyDownEvent(SDL_Keycode key)
 
 		InitialiseProjectile();
 	}
-	
-
 
 }
 
@@ -232,6 +230,7 @@ void InvaderCollision(Invaders arrinvader[])
 			g_GameScore += arrinvader[i].score;
 			g_Player.playerProjectile.isActive = false;
 			arrinvader[i].isActive = false;
+			UpdateScoreText();
 		}
 	}
 
@@ -313,24 +312,7 @@ void InitImage()
 		std::cout << "Can not find the InvaderOctopus texture \n";
 	}
 }
-void InitText()
-{
-	bool textLoaded{ TextureFromString("SCORE<1>   HI-SCORE   SCORE<2> " ,"space-invaders-full-version.otf", 18, Color4f{1.f, 1.f, 1.f, 1.f }, g_TextScore) };
-	if (!textLoaded)
-	{
-		std::cout << "Can not find the Space Invaders text font \n";
-	}
-	textLoaded = TextureFromString(std::to_string(g_GameScore), "space-invaders-full-version.otf", 18, Color4f{ 1.f, 1.f, 1.f, 1.f }, g_NumberScore);
-	if (!textLoaded)
-	{
-		std::cout << "Can not find the Space Invaders text font \n";
-	}
-}
-void DrawScoreText()
-{
-	DrawTexture(g_TextScore, Point2f{ g_WindowWidth / 12, 10.f });
-	DrawTexture(g_NumberScore, Point2f{ g_WindowWidth / 12, 50.f });
-}
+
 void DrawImage()
 {
 
@@ -344,6 +326,45 @@ void DeleteImage()
 	DeleteTexture(g_NumberScore);
 }
 
+void InitText()
+{
+	bool textLoaded{ TextureFromString("SCORE<1>   HI-SCORE   SCORE<2> " ,"space-invaders-full-version.otf", 18, Color4f{1.f, 1.f, 1.f, 1.f }, g_TextScore) };
+	if (!textLoaded)
+	{
+		std::cout << "Can not find the Space Invaders text font \n";
+	}
+	textLoaded = TextureFromString("0000", "space-invaders-full-version.otf", 18, Color4f{1.f, 1.f, 1.f, 1.f}, g_NumberScore);
+	if (!textLoaded)
+	{
+		std::cout << "Can not find the Space Invaders text font \n";
+	}
+}
+void DrawScoreText()
+{
+	DrawTexture(g_TextScore, Point2f{ g_WindowWidth / 12, 10.f });
+	DrawTexture(g_NumberScore, Point2f{ g_WindowWidth / 12, 50.f });
+}
+void UpdateScoreText()
+{
+	DeleteTexture(g_NumberScore);
+	if (g_GameScore < 10)
+	{
+		TextureFromString("000" + std::to_string(g_GameScore), "space-invaders-full-version.otf", 18, Color4f{1.f, 1.f, 1.f, 1.f}, g_NumberScore);
+	}
+	else if (g_GameScore < 100)
+	{
+		TextureFromString("00" + std::to_string(g_GameScore), "space-invaders-full-version.otf", 18, Color4f{ 1.f, 1.f, 1.f, 1.f }, g_NumberScore);
+	}
+	else if (g_GameScore < 1000)
+	{
+		TextureFromString("0" + std::to_string(g_GameScore), "space-invaders-full-version.otf", 18, Color4f{ 1.f, 1.f, 1.f, 1.f }, g_NumberScore);
+	}
+	else
+	{
+		TextureFromString(std::to_string(g_GameScore), "space-invaders-full-version.otf", 18, Color4f{ 1.f, 1.f, 1.f, 1.f }, g_NumberScore);
+	}
+	
+}
 void InitialiseBunker()
 {
 	Rectf bunkerSize{ 120 ,500,356,256 };

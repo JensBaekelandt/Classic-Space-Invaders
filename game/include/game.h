@@ -52,6 +52,7 @@ struct Invaders
 #pragma endregion
 
 #pragma region myVariables
+
 //player variables
 Player g_Player{};
 float g_BeginBorder{ 50.f };
@@ -102,11 +103,13 @@ void DrawPlayer();
 
 //image functions
 void InitImage();
-void InitText();
 void DrawImage();
-void DrawScoreText();
 void DeleteImage();
 
+//text functions
+void InitText();
+void DrawScoreText();
+void UpdateScoreText();
 
 //invader functions
 void InitialiseInvaders();
