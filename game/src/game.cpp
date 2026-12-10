@@ -20,6 +20,11 @@ void Start()
 void Draw()
 {
 	ClearBackground(0.f, 0.f, 0.f); // Clear the background with a default color
+
+	if (g_GameOver)
+	{
+		DrawGameOverText();
+	}
 	//Drawing the GameElements 
 	DrawPlayer();
 	DrawInvaders();
@@ -35,20 +40,26 @@ void Draw()
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
-	//Updating the projectile position
-	UpdateProjectle(elapsedSec);
+	if (!g_GameOver)
+	{
+		//Updating the projectile position
+		UpdateProjectle(elapsedSec);
 
-	//checking collision
-	BunkerCollision();
-	InvaderCollision(arrInvaderSquid);
-	InvaderCollision(arrInvaderCrab);
-	InvaderCollision(arrInvaderOctopus);
+		//checking collision
+		BunkerCollision();
+		InvaderCollision(arrInvaderSquid);
+		InvaderCollision(arrInvaderCrab);
+		InvaderCollision(arrInvaderOctopus);
 
-	//Updating player's position
-	UpdatePlayer();
+		//Updating player's position
+		UpdatePlayer();
 
-	//Updating Invader's positions
-	UpdateInvaders();
+		//Updating Invader's positions
+		UpdateInvaders();
+
+		//checking if the player lost
+		GameOver();
+	}
 
 }
 
@@ -357,12 +368,20 @@ void DeleteImage()
 
 void InitText()
 {
+	//score text
 	bool textLoaded{ TextureFromString("SCORE<1>   HI-SCORE   SCORE<2> " ,"space-invaders-full-version.otf", 18, Color4f{1.f, 1.f, 1.f, 1.f }, g_TextScore) };
 	if (!textLoaded)
 	{
 		std::cout << "Can not find the Space Invaders text font \n";
 	}
+	//score number
 	textLoaded = TextureFromString("0000", "space-invaders-full-version.otf", 18, Color4f{1.f, 1.f, 1.f, 1.f}, g_NumberScore);
+	if (!textLoaded)
+	{
+		std::cout << "Can not find the Space Invaders text font \n";
+	}
+	//game over
+	textLoaded = TextureFromString("GAME OVER", "space-invaders-full-version.otf", 18, Color4f{ 1.f, 1.f, 1.f, 1.f }, g_GameOverText);
 	if (!textLoaded)
 	{
 		std::cout << "Can not find the Space Invaders text font \n";
@@ -440,5 +459,27 @@ void BunkerCollision()
 		}
 	}
 	
+}
+void DrawGameOverText()
+{
+	DrawTexture(g_GameOverText, Point2f{ g_WindowWidth / 3, 120.f });
+}
+void GameOver()
+{
+	for (int i{}; i < g_InvaderSize; i++)
+	{
+		if(arrInvaderSquid[i].isActive && arrInvaderSquid[i].hitbox.top >= g_Player.pos.y - g_Player.height * g_Player.scale 
+			|| arrInvaderOctopus[i].isActive && arrInvaderOctopus[i].hitbox.top >= g_Player.pos.y - g_Player.height * g_Player.scale
+			|| arrInvaderCrab[i].isActive && arrInvaderCrab[i].hitbox.top >= g_Player.pos.y - g_Player.height * g_Player.scale)
+		{
+			g_GameOver = true;
+		}
+	}
+
+	if (g_Player.lives <= 0)
+	{
+		g_GameOver = true;
+	}
+
 }
 #pragma endregion

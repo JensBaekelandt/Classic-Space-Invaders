@@ -86,6 +86,10 @@ float g_UpperBorder{ 0.f };
 int g_GameScore{ 0 };
 Texture g_TextScore{};
 Texture g_NumberScore{};
+
+//game-over
+Texture g_GameOverText{};
+bool g_GameOver{false};
 #pragma endregion
 
 #pragma region gameFunctions
@@ -134,4 +138,9 @@ void UpdateProjectle(float elapsedSec);
 void InitialiseBunker();
 void DrawBunker();
 void BunkerCollision();
+
+// Game-Over functions
+void GameOver();
+void InitGameOverText();
+void DrawGameOverText();
 #pragma endregion
