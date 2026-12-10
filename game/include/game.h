@@ -62,13 +62,14 @@ Bunker g_arrBunker[g_BunkerAmount]{};
 Texture g_imgBunker{};
 //invaders variables
 const int g_InvaderSize{ 22 };
+const int g_InvaderSquidListSize{ 11 };
 float g_MovementSpeedInvaders{ 0.1f };
 Texture g_Octopus{};
 Texture g_Crab{};
 Texture g_Squid{};
-Invaders arrInvaderOctopus[g_InvaderSize]{ };
+Invaders arrInvaderSquid[g_InvaderSquidListSize]{ };
 Invaders arrInvaderCrab[g_InvaderSize]{ };
-Invaders arrInvaderSquid[g_InvaderSize]{ };
+Invaders arrInvaderOctopus[g_InvaderSize]{ };
 //projectiles
 float g_UpperBorder{ 0.f };
 
@@ -110,6 +111,7 @@ void DeleteImage();
 //invader functions
 void InitialiseInvaders();
 void DrawInvaders();
+bool InvadersTouchesEdge(const Invaders& invaders);
 void UpdateInvaders();
 void InvaderCollision(Invaders arrinvader[]);
 
