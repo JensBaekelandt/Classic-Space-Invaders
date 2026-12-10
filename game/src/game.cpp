@@ -111,46 +111,47 @@ void InitialiseInvaders()
 {
 	const float scaleInvaders{ 32.f };
 	const int spaceBetweenInvaders{ 44 };
+	const int topStartInvaders{ 66 };
 
-	for (int i = 0; i < g_InvaderSize; i++) {
-
-		arrInvaderSquid[i].scale = scaleInvaders;
+	for (int i = 0; i < g_InvaderSquidListSize; i++)
+	{
 		arrInvaderSquid[i].hitbox.left = spaceBetweenInvaders * i;
-		arrInvaderSquid[i].hitbox.top;
-		arrInvaderSquid[i].hitbox.width = arrInvaderSquid[i].scale;
-		arrInvaderSquid[i].hitbox.height = arrInvaderSquid[i].scale;
+		arrInvaderSquid[i].hitbox.top = topStartInvaders;
+		arrInvaderSquid[i].hitbox.width = scaleInvaders;
+		arrInvaderSquid[i].hitbox.height = scaleInvaders;
 		arrInvaderSquid[i].image = g_Squid;
 		arrInvaderSquid[i].isActive = true;
 		arrInvaderSquid[i].score = 40;
+	}
 
-		arrInvaderCrab[i].scale = scaleInvaders;
+	for (int i = 0; i < g_InvaderSize; i++) 
+	{
 		arrInvaderCrab[i].hitbox.left = spaceBetweenInvaders * i;
-		arrInvaderCrab[i].hitbox.top = spaceBetweenInvaders * 2;
-		arrInvaderCrab[i].hitbox.width = arrInvaderCrab[i].scale;
-		arrInvaderCrab[i].hitbox.height = arrInvaderCrab[i].scale;
+		arrInvaderCrab[i].hitbox.top = topStartInvaders + spaceBetweenInvaders;
+		arrInvaderCrab[i].hitbox.width = scaleInvaders;
+		arrInvaderCrab[i].hitbox.height = scaleInvaders;
 		arrInvaderCrab[i].image = g_Crab;
 		arrInvaderCrab[i].isActive = true;
 		arrInvaderCrab[i].score = 20;
 
 		arrInvaderOctopus[i].scale = scaleInvaders;
 		arrInvaderOctopus[i].hitbox.left = spaceBetweenInvaders * i;
-		arrInvaderOctopus[i].hitbox.top = spaceBetweenInvaders * 4;
-		arrInvaderOctopus[i].hitbox.width = arrInvaderOctopus[i].scale;
-		arrInvaderOctopus[i].hitbox.height = arrInvaderOctopus[i].scale;
+		arrInvaderOctopus[i].hitbox.top = topStartInvaders + spaceBetweenInvaders * 3;
+		arrInvaderOctopus[i].hitbox.width = scaleInvaders;
+		arrInvaderOctopus[i].hitbox.height = scaleInvaders;
 		arrInvaderOctopus[i].image = g_Octopus;
 		arrInvaderOctopus[i].isActive = true;
 		arrInvaderOctopus[i].score = 10;
 
 		if (i > 10)
 		{
-			arrInvaderOctopus[i].hitbox.left -= spaceBetweenInvaders * 11;
-			arrInvaderOctopus[i].hitbox.top += spaceBetweenInvaders;
 
 			arrInvaderCrab[i].hitbox.left -= spaceBetweenInvaders * 11;
 			arrInvaderCrab[i].hitbox.top += spaceBetweenInvaders;
 
-			arrInvaderSquid[i].hitbox.left -= spaceBetweenInvaders * 11;
-			arrInvaderSquid[i].hitbox.top += spaceBetweenInvaders;
+			arrInvaderOctopus[i].hitbox.left -= spaceBetweenInvaders * 11;
+			arrInvaderOctopus[i].hitbox.top += spaceBetweenInvaders;
+
 		}
 	}
 };
@@ -175,7 +176,21 @@ void DrawInvaders()
 
 };
 
-void UpdateInvaders() 
+bool InvadersTouchesEdge(const Invaders& invaders)
+{
+	if (!invaders.isActive)
+	{
+		return false;
+	}
+	if (invaders.hitbox.left <= 0 ||
+		invaders.hitbox.left + invaders.hitbox.width >= g_WindowWidth)
+	{
+		return true;
+	}
+	return false;
+}
+
+void UpdateInvaders()
 {
 	bool hitEdge{ false };
 	for (int i = 0; i < g_InvaderSize; i++)
@@ -184,12 +199,9 @@ void UpdateInvaders()
 		arrInvaderCrab[i].hitbox.left += g_MovementSpeedInvaders;
 		arrInvaderOctopus[i].hitbox.left += g_MovementSpeedInvaders;
 
-		if (arrInvaderSquid[i].hitbox.left + arrInvaderSquid[i].hitbox.width >= g_WindowWidth ||
-			arrInvaderCrab[i].hitbox.left + arrInvaderCrab[i].hitbox.width >= g_WindowWidth ||
-			arrInvaderOctopus[i].hitbox.left + arrInvaderOctopus[i].hitbox.width >= g_WindowWidth ||
-			arrInvaderSquid[i].hitbox.left <= 0 ||
-			arrInvaderCrab[i].hitbox.left <= 0 ||
-			arrInvaderOctopus[i].hitbox.left <= 0)
+		if (InvadersTouchesEdge(arrInvaderSquid[i]) ||
+			InvadersTouchesEdge(arrInvaderCrab[i]) ||
+			InvadersTouchesEdge(arrInvaderOctopus[i]))
 		{
 			hitEdge = true;
 		}
