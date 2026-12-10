@@ -48,10 +48,18 @@ struct Invaders
 	bool isActive;
 	int score;
 };
-
+struct InputSystem
+{
+	bool keydown;
+	bool keyup;
+	bool keyleft;
+	bool keyright;
+};
 #pragma endregion
 
 #pragma region myVariables
+//inputsystem variable
+InputSystem g_InputSystem{};
 
 //player variables
 Player g_Player{};
@@ -98,9 +106,8 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma region myFunctionDeclarations
 //player functions
 void InitialisePlayer();
-
 void DrawPlayer();
-
+void UpdatePlayer();
 //image functions
 void InitImage();
 void DrawImage();
