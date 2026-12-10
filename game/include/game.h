@@ -46,6 +46,7 @@ struct Invaders
 	float scale;
 	int desendingTime;
 	bool isActive;
+	int score;
 };
 
 #pragma endregion
@@ -71,7 +72,10 @@ Invaders arrInvaderSquid[g_InvaderSize]{ };
 //projectiles
 float g_UpperBorder{ 0.f };
 
-
+//score
+int g_GameScore{ 0 };
+Texture g_TextScore{};
+Texture g_NumberScore{};
 #pragma endregion
 
 #pragma region gameFunctions
@@ -92,12 +96,16 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma region myFunctionDeclarations
 //player functions
 void InitialisePlayer();
-void InitImage();
+
 void DrawPlayer();
 
 //image functions
+void InitImage();
+void InitText();
 void DrawImage();
+void DrawScoreText();
 void DeleteImage();
+
 
 //invader functions
 void InitialiseInvaders();

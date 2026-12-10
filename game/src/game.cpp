@@ -9,6 +9,7 @@ void Start()
 {
 	//Initialising compponents
 	InitImage();
+	InitText();
 	InitialisePlayer();
 	InitialiseProjectile();
 	InitialiseBunker();
@@ -23,6 +24,7 @@ void Draw()
 	DrawPlayer();
 	DrawInvaders();
 	DrawBunker();
+	DrawScoreText();
 	//Check if it's possible to launch a projectile
 	if (g_Player.playerProjectile.isActive)
 	{
@@ -75,7 +77,6 @@ void OnKeyDownEvent(SDL_Keycode key)
 	//Makes the player shoot
 	if (key == SDLK_SPACE && !g_Player.playerProjectile.isActive)
 	{
-		std::cout << "pew pew";
 		g_Player.playerProjectile.isActive = true;
 
 		InitialiseProjectile();
@@ -122,6 +123,7 @@ void InitialiseInvaders()
 		arrInvaderSquid[i].hitbox.height = arrInvaderSquid[i].scale;
 		arrInvaderSquid[i].image = g_Squid;
 		arrInvaderSquid[i].isActive = true;
+		arrInvaderSquid[i].score = 40;
 
 		arrInvaderCrab[i].scale = scaleInvaders;
 		arrInvaderCrab[i].hitbox.left = spaceBetweenInvaders * i;
@@ -130,6 +132,7 @@ void InitialiseInvaders()
 		arrInvaderCrab[i].hitbox.height = arrInvaderCrab[i].scale;
 		arrInvaderCrab[i].image = g_Crab;
 		arrInvaderCrab[i].isActive = true;
+		arrInvaderCrab[i].score = 20;
 
 		arrInvaderOctopus[i].scale = scaleInvaders;
 		arrInvaderOctopus[i].hitbox.left = spaceBetweenInvaders * i;
@@ -138,6 +141,7 @@ void InitialiseInvaders()
 		arrInvaderOctopus[i].hitbox.height = arrInvaderOctopus[i].scale;
 		arrInvaderOctopus[i].image = g_Octopus;
 		arrInvaderOctopus[i].isActive = true;
+		arrInvaderOctopus[i].score = 10;
 
 		if (i > 10)
 		{
@@ -213,6 +217,7 @@ void InvaderCollision(Invaders arrinvader[])
 			&& g_Player.playerProjectile.size.top < arrinvader[i].hitbox.top + arrinvader[i].hitbox.height
 			&& g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height > arrinvader[i].hitbox.top)
 		{
+			g_GameScore += arrinvader[i].score;
 			g_Player.playerProjectile.isActive = false;
 			arrinvader[i].isActive = false;
 		}
@@ -296,14 +301,35 @@ void InitImage()
 		std::cout << "Can not find the InvaderOctopus texture \n";
 	}
 }
+void InitText()
+{
+	bool textLoaded{ TextureFromString("SCORE<1>   HI-SCORE   SCORE<2> " ,"space-invaders-full-version.otf", 18, Color4f{1.f, 1.f, 1.f, 1.f }, g_TextScore) };
+	if (!textLoaded)
+	{
+		std::cout << "Can not find the Space Invaders text font \n";
+	}
+	textLoaded = TextureFromString(std::to_string(g_GameScore), "space-invaders-full-version.otf", 18, Color4f{ 1.f, 1.f, 1.f, 1.f }, g_NumberScore);
+	if (!textLoaded)
+	{
+		std::cout << "Can not find the Space Invaders text font \n";
+	}
+}
+void DrawScoreText()
+{
+	DrawTexture(g_TextScore, Point2f{ g_WindowWidth / 12, 10.f });
+	DrawTexture(g_NumberScore, Point2f{ g_WindowWidth / 12, 50.f });
+}
 void DrawImage()
 {
 
 }
+
 void DeleteImage()
 {
 	DeleteTexture(g_Player.image);
 	DeleteTexture(g_imgBunker);
+	DeleteTexture(g_TextScore);
+	DeleteTexture(g_NumberScore);
 }
 
 void InitialiseBunker()
