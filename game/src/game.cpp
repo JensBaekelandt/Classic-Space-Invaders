@@ -37,11 +37,19 @@ void Update(float elapsedSec)
 {
 	//Updating the projectile position
 	UpdateProjectle(elapsedSec);
+
+	//checking collision
 	BunkerCollision();
 	InvaderCollision(arrInvaderSquid);
 	InvaderCollision(arrInvaderCrab);
 	InvaderCollision(arrInvaderOctopus);
+
+	//Updating player's position
+	UpdatePlayer();
+
+	//Updating Invader's positions
 	UpdateInvaders();
+
 }
 
 // Delete textures and free other resources here.
@@ -61,18 +69,13 @@ void OnKeyDownEvent(SDL_Keycode key)
 	//Makes the player go left
 	if (key == SDLK_a || key == SDLK_q || key == SDLK_LEFT)
 	{
-		if (g_Player.pos.x > g_BeginBorder)
-		{
-			g_Player.pos.x -= g_Player.movementSpeed;
-		}
+		g_InputSystem.keyleft = true;
 	}
+
 	//Makes the Player go right
-	else if (key == SDLK_d || key == SDLK_RIGHT)
+	if (key == SDLK_d || key == SDLK_RIGHT)
 	{
-		if (g_Player.pos.x < g_EndBorder)
-		{
-			g_Player.pos.x += g_Player.movementSpeed;
-		}
+		g_InputSystem.keyright = true;
 	}
 	//Makes the player shoot
 	if (key == SDLK_SPACE && !g_Player.playerProjectile.isActive)
@@ -87,6 +90,14 @@ void OnKeyDownEvent(SDL_Keycode key)
 // Called once when a key is released.
 void OnKeyUpEvent(SDL_Keycode key)
 {
+	if (key == SDLK_a || key == SDLK_q || key == SDLK_LEFT)
+	{
+		g_InputSystem.keyleft = false;
+	}
+	if (key == SDLK_d || key == SDLK_RIGHT)
+	{
+		g_InputSystem.keyright = false;
+	}
 }
 
 // Called whenever the mouse moves.
@@ -243,10 +254,10 @@ void InitialisePlayer()
 	g_Player.lives = 3;
 	g_Player.pos.x = g_WindowWidth / 2;
 	g_Player.pos.y = g_WindowHeight - playerOffset;
-	g_Player.movementSpeed = 5;
-	g_Player.height = 50;
-	g_Player.width = 50;
-	g_Player.scale = 0.5f;
+	g_Player.movementSpeed = 1;
+	g_Player.height = 257;
+	g_Player.width = 415;
+	g_Player.scale = 0.1f;
 	
 }
 void DrawPlayer()
@@ -255,10 +266,28 @@ void DrawPlayer()
 	DrawTexture(g_Player.image, playerBounds);
 
 }
+
+void UpdatePlayer()
+{
+	if (g_InputSystem.keyleft)
+	{
+		if (g_Player.pos.x > g_BeginBorder)
+		{
+			g_Player.pos.x -= g_Player.movementSpeed;
+		}
+	}
+	if (g_InputSystem.keyright)
+	{
+		if (g_Player.pos.x < g_EndBorder)
+		{
+			g_Player.pos.x += g_Player.movementSpeed;
+		}
+	}
+}
 void InitialiseProjectile()
 {
-	int xOffset{ 11 };
-	int yOffset{ 18 };
+	int xOffset{ 18 };
+	int yOffset{ 22 };
 	g_Player.playerProjectile.size = Rectf{g_Player.pos.x + xOffset, g_Player.pos.y - yOffset, 3, 20 };
 	g_Player.playerProjectile.speed = 700;
 	g_Player.playerProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
