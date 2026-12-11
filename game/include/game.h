@@ -65,6 +65,7 @@ InputSystem g_InputSystem{};
 Player g_Player{};
 float g_BeginBorder{ 50.f };
 float g_EndBorder{ 540.f };
+Texture g_PlayerLivesText{};
 //bunker variables
 const int g_BunkerAmount{ 4 };
 Bunker g_arrBunker[g_BunkerAmount]{};
@@ -113,6 +114,7 @@ void InitialisePlayer();
 void DrawPlayer();
 void UpdatePlayer();
 void DrawGreenBar();
+void DrawLivesCounter();
 //image functions
 void InitImage();
 void DrawImage();
