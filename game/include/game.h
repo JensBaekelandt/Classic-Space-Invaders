@@ -65,6 +65,7 @@ InputSystem g_InputSystem{};
 Player g_Player{};
 float g_BeginBorder{ 50.f };
 float g_EndBorder{ 540.f };
+Texture g_PlayerLivesText{};
 //bunker variables
 const int g_BunkerAmount{ 4 };
 Bunker g_arrBunker[g_BunkerAmount]{};
@@ -81,7 +82,7 @@ Invaders arrInvaderCrab[g_InvaderSize]{ };
 Invaders arrInvaderOctopus[g_InvaderSize]{ };
 //projectiles
 float g_UpperBorder{ 0.f };
-
+float g_LowerBorder{ g_WindowHeight -50 };
 //score
 int g_GameScore{ 0 };
 Texture g_TextScore{};
@@ -112,6 +113,8 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 void InitialisePlayer();
 void DrawPlayer();
 void UpdatePlayer();
+void DrawGreenBar();
+void DrawLivesCounter();
 //image functions
 void InitImage();
 void DeleteImage();

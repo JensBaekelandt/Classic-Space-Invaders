@@ -14,8 +14,8 @@ void Start()
 {
 	//Initialising compponents
 	InitImage();
-	InitText();
 	InitialisePlayer();
+	InitText();
 	InitialiseBunker();
 	InitialiseInvaders();
 }
@@ -43,6 +43,8 @@ void Draw()
 		DrawProjectile(arrInvaderCrab[i].InvaderProjectile);
 		DrawProjectile(arrInvaderOctopus[i].InvaderProjectile);
 	}
+	DrawGreenBar();
+	DrawLivesCounter();
 }
 
 // Handle gameplay, movement and collisions here.
@@ -352,6 +354,11 @@ void InitialiseInvaderProjectile()
 	};
 }
 
+void DrawLivesCounter()
+{
+	DrawTexture(g_PlayerLivesText, Point2f{ g_WindowWidth / 30, g_WindowHeight - 40 });
+}
+
 void InitialisePlayerProjectile()
 {
 	int xOffset{ 11 };
@@ -424,6 +431,8 @@ void DeleteImage()
 	DeleteTexture(g_imgBunker);
 	DeleteTexture(g_TextScore);
 	DeleteTexture(g_NumberScore);
+	DeleteTexture(g_GameOverText);
+	DeleteTexture(g_PlayerLivesText);
 }
 
 void InitText()
@@ -446,6 +455,12 @@ void InitText()
 	{
 		std::cout << "Can not find the Space Invaders text font \n";
 	}
+	textLoaded = TextureFromString(std::to_string(g_Player.lives), "space-invaders-full-version.otf", 18, Color4f{ 1.f, 1.f, 1.f, 1.f }, g_PlayerLivesText);
+	if (!textLoaded)
+	{
+		std::cout << "Can not find the Space Invaders text font \n";
+	}
+	
 }
 void DrawScoreText()
 {
@@ -541,5 +556,11 @@ void GameOver()
 		g_GameOver = true;
 	}
 
+}
+
+void DrawGreenBar()
+{
+	SetColor(0.f, 1.f, 0.f);
+	FillRect(0, g_LowerBorder, g_WindowWidth, 2);
 }
 #pragma endregion
