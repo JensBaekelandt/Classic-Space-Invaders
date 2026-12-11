@@ -81,7 +81,7 @@ Invaders arrInvaderCrab[g_InvaderSize]{ };
 Invaders arrInvaderOctopus[g_InvaderSize]{ };
 //projectiles
 float g_UpperBorder{ 0.f };
-
+float g_LowerBorder{ g_WindowHeight -50 };
 //score
 int g_GameScore{ 0 };
 Texture g_TextScore{};
@@ -112,6 +112,7 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 void InitialisePlayer();
 void DrawPlayer();
 void UpdatePlayer();
+void DrawGreenBar();
 //image functions
 void InitImage();
 void DrawImage();

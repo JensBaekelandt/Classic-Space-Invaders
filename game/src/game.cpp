@@ -35,6 +35,7 @@ void Draw()
 	{
 		DrawProjectile();
 	}
+	DrawGreenBar();
 }
 
 // Handle gameplay, movement and collisions here.
@@ -386,6 +387,7 @@ void InitText()
 	{
 		std::cout << "Can not find the Space Invaders text font \n";
 	}
+	
 }
 void DrawScoreText()
 {
@@ -481,5 +483,11 @@ void GameOver()
 		g_GameOver = true;
 	}
 
+}
+
+void DrawGreenBar()
+{
+	SetColor(0.f, 1.f, 0.f);
+	FillRect(0, g_LowerBorder, g_WindowWidth, 2);
 }
 #pragma endregion
