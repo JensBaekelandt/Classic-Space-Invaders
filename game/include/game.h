@@ -117,7 +117,6 @@ void DrawGreenBar();
 void DrawLivesCounter();
 //image functions
 void InitImage();
-void DrawImage();
 void DeleteImage();
 
 //text functions
@@ -131,11 +130,12 @@ void DrawInvaders();
 bool InvadersTouchesEdge(const Invaders& invaders);
 void UpdateInvaders();
 void InvaderCollision(Invaders arrinvader[]);
+void InitialiseInvaderProjectile();
 
 //projectle functions 
-void InitialiseProjectile();
-void DrawProjectile();
-void UpdateProjectle(float elapsedSec);
+void InitialisePlayerProjectile();
+void DrawProjectile(Projectile& projectile);
+void UpdateProjectle(float elapsedSec, Projectile& projectile, bool goesDown);
 
 //bunker funtions 
 void InitialiseBunker();

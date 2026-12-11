@@ -1,3 +1,8 @@
+#ifdef _WIN32
+extern "C" {
+	__declspec(dllexport) unsigned long NvOptimusEnablement = 1;
+}
+#endif
 #include "game.h"
 #include <iostream>
 using namespace utils;
@@ -11,7 +16,6 @@ void Start()
 	InitImage();
 	InitialisePlayer();
 	InitText();
-	InitialiseProjectile();
 	InitialiseBunker();
 	InitialiseInvaders();
 }
@@ -20,11 +24,6 @@ void Start()
 void Draw()
 {
 	ClearBackground(0.f, 0.f, 0.f); // Clear the background with a default color
-
-	if (g_GameOver)
-	{
-		DrawGameOverText();
-	}
 	//Drawing the GameElements 
 	DrawPlayer();
 	DrawInvaders();
@@ -33,7 +32,16 @@ void Draw()
 	//Check if it's possible to launch a projectile
 	if (g_Player.playerProjectile.isActive)
 	{
-		DrawProjectile();
+		DrawProjectile(g_Player.playerProjectile);
+	}
+	for (int i = 0; i < g_InvaderSquidListSize; i++)
+	{
+		DrawProjectile(arrInvaderSquid[i].InvaderProjectile);
+	}
+	for (int i = 0; i < g_InvaderSize; i++)
+	{
+		DrawProjectile(arrInvaderCrab[i].InvaderProjectile);
+		DrawProjectile(arrInvaderOctopus[i].InvaderProjectile);
 	}
 	DrawGreenBar();
 	DrawLivesCounter();
@@ -45,7 +53,17 @@ void Update(float elapsedSec)
 	if (!g_GameOver)
 	{
 		//Updating the projectile position
-		UpdateProjectle(elapsedSec);
+
+		UpdateProjectle(elapsedSec, g_Player.playerProjectile, false);
+		for (int i = 0; i < g_InvaderSquidListSize; i++)
+		{
+			UpdateProjectle(elapsedSec, arrInvaderSquid[i].InvaderProjectile, true);
+		}
+		for (int i = 0; i < g_InvaderSize; i++)
+		{
+			UpdateProjectle(elapsedSec, arrInvaderCrab[i].InvaderProjectile, true);
+			UpdateProjectle(elapsedSec, arrInvaderOctopus[i].InvaderProjectile, true);
+		}
 
 		//checking collision
 		BunkerCollision();
@@ -62,7 +80,6 @@ void Update(float elapsedSec)
 		//checking if the player lost
 		GameOver();
 	}
-
 }
 
 // Delete textures and free other resources here.
@@ -71,6 +88,7 @@ void End()
 	//Removing images
 	DeleteImage();
 }
+
 
 #pragma endregion gameFunctions
 
@@ -95,7 +113,18 @@ void OnKeyDownEvent(SDL_Keycode key)
 	{
 		g_Player.playerProjectile.isActive = true;
 
-		InitialiseProjectile();
+		InitialisePlayerProjectile();
+
+		for (int i = 0; i < g_InvaderSquidListSize; i++)
+		{
+			arrInvaderSquid[i].InvaderProjectile.isActive = true;
+		}
+		for (int i = 0; i < g_InvaderSize; i++)
+		{
+			arrInvaderCrab[i].InvaderProjectile.isActive = true;
+			arrInvaderOctopus[i].InvaderProjectile.isActive = true;
+		}
+		InitialiseInvaderProjectile();
 	}
 
 }
@@ -182,12 +211,15 @@ void InitialiseInvaders()
 
 void DrawInvaders() 
 {
-	for (int i = 0; i < g_InvaderSize; i++)
+	for (int i = 0; i < g_InvaderSquidListSize; i++)
 	{
-		if(arrInvaderSquid[i].isActive)
+		if (arrInvaderSquid[i].isActive)
 		{
 			DrawTexture(arrInvaderSquid[i].image, arrInvaderSquid[i].hitbox);
 		}
+	}
+	for (int i = 0; i < g_InvaderSize; i++)
+	{
 		if (arrInvaderCrab[i].isActive)
 		{
 			DrawTexture(arrInvaderCrab[i].image, arrInvaderCrab[i].hitbox);
@@ -297,39 +329,71 @@ void UpdatePlayer()
 		}
 	}
 }
+void InitialiseInvaderProjectile()
+{
+	int xOffset{ 11 };
+	int yOffset{ 5 };
+
+	for (int i{ 0 }; i < g_InvaderSquidListSize; i++)
+	{
+		arrInvaderSquid[i].InvaderProjectile.size = Rectf{ arrInvaderSquid[i].hitbox.left + xOffset, arrInvaderSquid[i].hitbox.top + yOffset, 3, 20 };
+		arrInvaderSquid[i].InvaderProjectile.speed = 700;
+		arrInvaderSquid[i].InvaderProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
+	}
+
+	for (int i{ 0 }; i < g_InvaderSize; i++)
+	{
+
+		arrInvaderCrab[i].InvaderProjectile.size = Rectf{ arrInvaderCrab[i].hitbox.left + xOffset, arrInvaderCrab[i].hitbox.top + yOffset, 3, 20 };
+		arrInvaderCrab[i].InvaderProjectile.speed = 700;
+		arrInvaderCrab[i].InvaderProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
+
+		arrInvaderOctopus[i].InvaderProjectile.size = Rectf{ arrInvaderOctopus[i].hitbox.left + xOffset, arrInvaderOctopus[i].hitbox.top + yOffset, 3, 20 };
+		arrInvaderOctopus[i].InvaderProjectile.speed = 700;
+		arrInvaderOctopus[i].InvaderProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
+	};
+}
 
 void DrawLivesCounter()
 {
 	DrawTexture(g_PlayerLivesText, Point2f{ g_WindowWidth / 30, g_WindowHeight - 40 });
 }
 
-void InitialiseProjectile()
+void InitialisePlayerProjectile()
 {
-	int xOffset{ 18 };
-	int yOffset{ 22 };
-	g_Player.playerProjectile.size = Rectf{g_Player.pos.x + xOffset, g_Player.pos.y - yOffset, 3, 20 };
+	int xOffset{ 11 };
+	int yOffset{ 18 };
+	g_Player.playerProjectile.size = Rectf{ g_Player.pos.x + xOffset, g_Player.pos.y - yOffset, 3, 20 };
 	g_Player.playerProjectile.speed = 700;
 	g_Player.playerProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
+
 }
-void DrawProjectile()
+void DrawProjectile(Projectile& projectile)
 {
-	SetColor(g_Player.playerProjectile.white);
-	FillRect(g_Player.playerProjectile.size);
+	SetColor(projectile.white);
+	FillRect(projectile.size);
 }
 
-void UpdateProjectle(float elapsedSec)
+void UpdateProjectle(float elapsedSec, Projectile& projectile, bool goesDown)
 {
-	if (g_Player.playerProjectile.isActive)
+	if (projectile.isActive)
 	{
-		g_Player.playerProjectile.size.top -=
-			g_Player.playerProjectile.speed * elapsedSec;
+		if (goesDown)
+		{
+			projectile.size.top += projectile.speed * elapsedSec;
+		}
+		else
+		{
+			projectile.size.top -= projectile.speed * elapsedSec;
+		}
+	}
+	if (projectile.size.top + projectile.size.height < g_UpperBorder || projectile.size.top > g_WindowHeight)
+	{
+		projectile.isActive = false;
 	}
 
-	if (g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height < g_UpperBorder)
-	{
-		g_Player.playerProjectile.isActive = false;
-	}
 }
+
 void InitImage()
 {
 	bool imageLoaded{ TextureFromFile("Player.png", g_Player.image) };
@@ -359,11 +423,6 @@ void InitImage()
 	{
 		std::cout << "Can not find the InvaderOctopus texture \n";
 	}
-}
-
-void DrawImage()
-{
-
 }
 
 void DeleteImage()
