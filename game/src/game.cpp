@@ -80,6 +80,7 @@ void Update(float elapsedSec)
 		//checking if the player lost
 		GameOver();
 	}
+	GameReset();
 }
 
 // Delete textures and free other resources here.
@@ -115,16 +116,16 @@ void OnKeyDownEvent(SDL_Keycode key)
 
 		InitialisePlayerProjectile();
 
-		for (int i = 0; i < g_InvaderSquidListSize; i++)
-		{
-			arrInvaderSquid[i].InvaderProjectile.isActive = true;
-		}
-		for (int i = 0; i < g_InvaderSize; i++)
-		{
-			arrInvaderCrab[i].InvaderProjectile.isActive = true;
-			arrInvaderOctopus[i].InvaderProjectile.isActive = true;
-		}
-		InitialiseInvaderProjectile();
+		//for (int i = 0; i < g_InvaderSquidListSize; i++)
+		//{
+		//	arrInvaderSquid[i].InvaderProjectile.isActive = true;
+		//}
+		//for (int i = 0; i < g_InvaderSize; i++)
+		//{
+		//	arrInvaderCrab[i].InvaderProjectile.isActive = true;
+		//	arrInvaderOctopus[i].InvaderProjectile.isActive = true;
+		//}
+		//InitialiseInvaderProjectile();
 	}
 
 }
@@ -562,5 +563,25 @@ void DrawGreenBar()
 {
 	SetColor(0.f, 1.f, 0.f);
 	FillRect(0, g_LowerBorder, g_WindowWidth, 2);
+}
+void GameReset()
+{
+	int winnerPoints{ 100 };
+	float increasedMovementspeed{ 0.1f };
+	for (int i{ 0 }; i < g_InvaderSize; i++)
+	{
+		if (arrInvaderSquid[i].isActive ||
+			arrInvaderCrab[i].isActive ||
+			arrInvaderOctopus[i].isActive)
+		{
+			return;
+		}
+		
+	}
+	g_GameScore += winnerPoints;
+	g_MovementSpeedInvaders += increasedMovementspeed;
+		InitialiseInvaders();
+
+		
 }
 #pragma endregion
