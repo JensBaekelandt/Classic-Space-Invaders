@@ -29,11 +29,9 @@ struct Projectile
 struct Player
 {
 	Texture image;
-	Point2f pos;
+	Rectf size;
 	Projectile playerProjectile;
 	float movementSpeed;
-	float width;
-	float height;
 	float scale;
 	int lives;
 };
