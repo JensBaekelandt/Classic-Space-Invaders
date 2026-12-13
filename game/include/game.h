@@ -71,7 +71,7 @@ Texture g_imgBunker{};
 //invaders variables
 const int g_InvaderSize{ 22 };
 const int g_InvaderSquidListSize{ 11 };
-float g_MovementSpeedInvaders{ 0.1f };
+float g_MovementSpeedInvaders{ 0.4f };
 Texture g_Octopus{};
 Texture g_Crab{};
 Texture g_Squid{};
@@ -144,4 +144,7 @@ void BunkerCollision();
 void GameOver();
 void InitGameOverText();
 void DrawGameOverText();
+
+//Game reset function
+void GameReset();
 #pragma endregion
