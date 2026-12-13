@@ -297,17 +297,17 @@ void InitialisePlayer()
 	int playerOffset{ 100 };
 
 	g_Player.lives = 3;
-	g_Player.pos.x = g_WindowWidth / 2;
-	g_Player.pos.y = g_WindowHeight - playerOffset;
+	g_Player.size.left = g_WindowWidth / 2;
+	g_Player.size.top = g_WindowHeight - playerOffset;
 	g_Player.movementSpeed = 1;
-	g_Player.height = 257;
-	g_Player.width = 415;
+	g_Player.size.height = 257;
+	g_Player.size.width = 415;
 	g_Player.scale = 0.1f;
 	
 }
 void DrawPlayer()
 {
-	Rectf playerBounds{ g_Player.pos.x, g_Player.pos.y, g_Player.width * g_Player.scale, g_Player.height * g_Player.scale };
+	Rectf playerBounds{ g_Player.size.left, g_Player.size.top, g_Player.size.width * g_Player.scale, g_Player.size.height * g_Player.scale };
 	DrawTexture(g_Player.image, playerBounds);
 
 }
@@ -316,16 +316,16 @@ void UpdatePlayer()
 {
 	if (g_InputSystem.keyleft)
 	{
-		if (g_Player.pos.x > g_BeginBorder)
+		if (g_Player.size.left > g_BeginBorder)
 		{
-			g_Player.pos.x -= g_Player.movementSpeed;
+			g_Player.size.left -= g_Player.movementSpeed;
 		}
 	}
 	if (g_InputSystem.keyright)
 	{
-		if (g_Player.pos.x < g_EndBorder)
+		if (g_Player.size.left < g_EndBorder)
 		{
-			g_Player.pos.x += g_Player.movementSpeed;
+			g_Player.size.left += g_Player.movementSpeed;
 		}
 	}
 }
@@ -361,9 +361,9 @@ void DrawLivesCounter()
 
 void InitialisePlayerProjectile()
 {
-	int xOffset{ 11 };
-	int yOffset{ 18 };
-	g_Player.playerProjectile.size = Rectf{ g_Player.pos.x + xOffset, g_Player.pos.y - yOffset, 3, 20 };
+	int xOffset{ 18 };
+	int yOffset{ 22 };
+	g_Player.playerProjectile.size = Rectf{g_Player.size.left + xOffset, g_Player.size.top - yOffset, 3, 20 };
 	g_Player.playerProjectile.speed = 700;
 	g_Player.playerProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
 
@@ -543,9 +543,9 @@ void GameOver()
 {
 	for (int i{}; i < g_InvaderSize; i++)
 	{
-		if(arrInvaderSquid[i].isActive && arrInvaderSquid[i].hitbox.top >= g_Player.pos.y - g_Player.height * g_Player.scale 
-			|| arrInvaderOctopus[i].isActive && arrInvaderOctopus[i].hitbox.top >= g_Player.pos.y - g_Player.height * g_Player.scale
-			|| arrInvaderCrab[i].isActive && arrInvaderCrab[i].hitbox.top >= g_Player.pos.y - g_Player.height * g_Player.scale)
+		if(arrInvaderSquid[i].isActive && arrInvaderSquid[i].hitbox.top >= g_Player.size.top - g_Player.size.height * g_Player.scale 
+			|| arrInvaderOctopus[i].isActive && arrInvaderOctopus[i].hitbox.top >= g_Player.size.top - g_Player.size.height * g_Player.scale
+			|| arrInvaderCrab[i].isActive && arrInvaderCrab[i].hitbox.top >= g_Player.size.top - g_Player.size.height * g_Player.scale)
 		{
 			g_GameOver = true;
 		}
