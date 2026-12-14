@@ -114,12 +114,16 @@ void OnKeyDownEvent(SDL_Keycode key)
 		g_Player.playerProjectile.isActive = true;
 
 		InitialisePlayerProjectile();
-
-		for (int i = 0; i < g_InvaderSquidListSize; i++)
+	}
+	if (key == SDLK_r)
+	{
+		int i{ rand() % 22 };
+		if (arrInvaderSquid[i].isActive)
 		{
+			int i{ rand() % 11 };
 			arrInvaderSquid[i].InvaderProjectile.isActive = true;
 		}
-		for (int i = 0; i < g_InvaderSize; i++)
+		if (arrInvaderCrab[i].isActive || arrInvaderOctopus[i].isActive)
 		{
 			arrInvaderCrab[i].InvaderProjectile.isActive = true;
 			arrInvaderOctopus[i].InvaderProjectile.isActive = true;
@@ -312,6 +316,25 @@ void DrawPlayer()
 
 }
 
+void PlayerCollision(Invaders arrinvader[])
+{
+	for (int i{ 0 }; i < g_InvaderSize; i++)
+	{
+		if (arrinvader[i].InvaderProjectile.isActive && arrinvader[i].isActive
+			&& g_Player.playerProjectile.size.left < arrinvader[i].hitbox.left + arrinvader[i].hitbox.width
+			&& g_Player.playerProjectile.size.left + g_Player.playerProjectile.size.width > arrinvader[i].hitbox.left
+			&& g_Player.playerProjectile.size.top < arrinvader[i].hitbox.top + arrinvader[i].hitbox.height
+			&& g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height > arrinvader[i].hitbox.top)
+		{
+			--g_Player.lives;
+			arrinvader[i].InvaderProjectile.isActive = false;
+			UpdateScoreText();
+		}
+	}
+
+}
+
+
 void UpdatePlayer()
 {
 	if (g_InputSystem.keyleft)
@@ -370,8 +393,11 @@ void InitialisePlayerProjectile()
 }
 void DrawProjectile(Projectile& projectile)
 {
-	SetColor(projectile.white);
-	FillRect(projectile.size);
+	if (projectile.isActive)
+	{
+		SetColor(projectile.white);
+		FillRect(projectile.size);
+	}
 }
 
 void UpdateProjectle(float elapsedSec, Projectile& projectile, bool goesDown)
