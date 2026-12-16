@@ -186,7 +186,7 @@ void InitialiseInvaders()
 		arrInvaderSquid[i].hitbox.height = scaleInvaders;
 		arrInvaderSquid[i].image = g_Squid;
 		arrInvaderSquid[i].isActive = true;
-		arrInvaderSquid[i].score = 40;
+		arrInvaderSquid[i].score = 30;
 	}
 
 	for (int i = 0; i < g_InvaderSize; i++) 
@@ -298,7 +298,7 @@ void UpdateInvaders()
 }
 void InvaderCollision(Invaders arrinvader[], int size)
 {
-	float addedSpeed{  0.4f / 55 };
+	float addedSpeed{ g_RemovedMovementspeed / 55 };
 	for (int i{ 0 }; i < size; i++)
 	{
 		if (g_Player.playerProjectile.isActive && arrinvader[i].isActive
@@ -433,7 +433,7 @@ void InitialisePlayer()
 	g_Player.lives = 3;
 	g_Player.size.left = g_WindowWidth / 2;
 	g_Player.size.top = g_WindowHeight - playerOffset;
-	g_Player.movementSpeed = 1;
+	g_Player.movementSpeed = 1.5f;
 	g_Player.size.height = 257;
 	g_Player.size.width = 415;
 	g_Player.scale = 0.1f;
@@ -579,9 +579,6 @@ void DeleteImage()
 	DeleteTexture(g_GameOverText);
 	DeleteTexture(g_PlayerLivesText);
 	DeleteTexture(g_TextLevel);
-	DeleteTexture(g_Octopus);
-	DeleteTexture(g_Crab);
-	DeleteTexture(g_Squid);
 }
 
 void InitText()
@@ -738,7 +735,6 @@ void DrawGreenBar()
 void GameReset()
 {
 	int winnerPoints{ 100 };
-	float removedMovementspeed{ 0.4f };
 	float increasedMovementspeed{ 0.1f };
 
 	for (int i{ 0 }; i < g_InvaderSquidListSize; i++)
@@ -760,7 +756,7 @@ void GameReset()
 	}
 	g_MovementSpeedInvaders = abs(g_MovementSpeedInvaders);
 	g_GameScore += winnerPoints;
-	g_MovementSpeedInvaders -= removedMovementspeed;
+	g_MovementSpeedInvaders -= g_RemovedMovementspeed;
 	g_MovementSpeedInvaders += increasedMovementspeed;
 	InitialiseInvaders();
 
