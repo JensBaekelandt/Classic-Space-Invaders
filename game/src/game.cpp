@@ -71,15 +71,23 @@ void Update(float elapsedSec)
 		InvaderCollision(arrInvaderCrab);
 		InvaderCollision(arrInvaderOctopus);
 
+		PlayerCollision(arrInvaderSquid, g_InvaderSquidListSize);
+		PlayerCollision(arrInvaderCrab, g_InvaderSize);
+		PlayerCollision(arrInvaderOctopus, g_InvaderSize);
+
 		//Updating player's position
 		UpdatePlayer();
 
 		//Updating Invader's positions
 		UpdateInvaders();
 
+		//updqt Invader's projectilles
+		InvaderShoot(elapsedSec);
+
 		//checking if the player lost
 		GameOver();
 	}
+	GameReset();
 }
 
 // Delete textures and free other resources here.
@@ -115,22 +123,6 @@ void OnKeyDownEvent(SDL_Keycode key)
 
 		InitialisePlayerProjectile();
 	}
-	if (key == SDLK_r)
-	{
-		int i{ rand() % 22 };
-		if (arrInvaderSquid[i].isActive)
-		{
-			int i{ rand() % 11 };
-			arrInvaderSquid[i].InvaderProjectile.isActive = true;
-		}
-		if (arrInvaderCrab[i].isActive || arrInvaderOctopus[i].isActive)
-		{
-			arrInvaderCrab[i].InvaderProjectile.isActive = true;
-			arrInvaderOctopus[i].InvaderProjectile.isActive = true;
-		}
-		InitialiseInvaderProjectile();
-	}
-
 }
 
 // Called once when a key is released.
@@ -295,40 +287,76 @@ void InvaderCollision(Invaders arrinvader[])
 	}
 
 }
+void InvaderShoot(float elapsedSec)
+{
+	g_InvaderShootTimer += elapsedSec;
+	if (g_InvaderShootTimer < g_InvaderShootInterval)
+	{
+		return;
+	}
+	g_InvaderShootTimer = 0.f;
+
+	Invaders* pShooters[g_InvaderSquidListSize + 2 * g_InvaderSize]{};
+	int count{ 0 };
+
+	for (int i{ 0 }; i < g_InvaderSquidListSize; i++)
+	{
+		if (arrInvaderSquid[i].isActive && !arrInvaderSquid[i].InvaderProjectile.isActive)
+			pShooters[count++] = &arrInvaderSquid[i];
+	}
+	for (int i{ 0 }; i < g_InvaderSize; i++)
+	{
+		if (arrInvaderCrab[i].isActive && !arrInvaderCrab[i].InvaderProjectile.isActive)
+			pShooters[count++] = &arrInvaderCrab[i];
+		if (arrInvaderOctopus[i].isActive && !arrInvaderOctopus[i].InvaderProjectile.isActive)
+			pShooters[count++] = &arrInvaderOctopus[i];
+	}
+
+	if (count == 0)
+	{
+		return;
+	}
+
+	Invaders& shooter{ *pShooters[rand() % count] };
+	shooter.InvaderProjectile.size = Rectf{ shooter.hitbox.left + shooter.hitbox.width / 2, shooter.hitbox.top + shooter.hitbox.height, 3, 20 };
+	shooter.InvaderProjectile.speed = 700;
+	shooter.InvaderProjectile.white = Color4f{ 1.f, 1.f, 1.f, 1.f };
+	shooter.InvaderProjectile.isActive = true;
+}
 
 void InitialisePlayer()
 {
 	int playerOffset{ 100 };
 
 	g_Player.lives = 3;
-	g_Player.pos.x = g_WindowWidth / 2;
-	g_Player.pos.y = g_WindowHeight - playerOffset;
+	g_Player.size.left = g_WindowWidth / 2;
+	g_Player.size.top = g_WindowHeight - playerOffset;
 	g_Player.movementSpeed = 1;
-	g_Player.height = 257;
-	g_Player.width = 415;
+	g_Player.size.height = 257;
+	g_Player.size.width = 415;
 	g_Player.scale = 0.1f;
 	
 }
 void DrawPlayer()
 {
-	Rectf playerBounds{ g_Player.pos.x, g_Player.pos.y, g_Player.width * g_Player.scale, g_Player.height * g_Player.scale };
+	Rectf playerBounds{ g_Player.size.left, g_Player.size.top, g_Player.size.width * g_Player.scale, g_Player.size.height * g_Player.scale };
 	DrawTexture(g_Player.image, playerBounds);
 
 }
 
-void PlayerCollision(Invaders arrinvader[])
+void PlayerCollision(Invaders arrinvader[], int size)
 {
 	for (int i{ 0 }; i < g_InvaderSize; i++)
 	{
-		if (arrinvader[i].InvaderProjectile.isActive && arrinvader[i].isActive
-			&& g_Player.playerProjectile.size.left < arrinvader[i].hitbox.left + arrinvader[i].hitbox.width
-			&& g_Player.playerProjectile.size.left + g_Player.playerProjectile.size.width > arrinvader[i].hitbox.left
-			&& g_Player.playerProjectile.size.top < arrinvader[i].hitbox.top + arrinvader[i].hitbox.height
-			&& g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height > arrinvader[i].hitbox.top)
+		if (arrinvader[i].InvaderProjectile.isActive
+			&& arrinvader[i].InvaderProjectile.size.left < g_Player.size.left + g_Player.size.width
+			&& arrinvader[i].InvaderProjectile.size.left + arrinvader[i].InvaderProjectile.size.width > g_Player.size.left
+			&& arrinvader[i].InvaderProjectile.size.top < g_Player.size.top + g_Player.size.height
+			&& arrinvader[i].InvaderProjectile.size.top + arrinvader[i].InvaderProjectile.size.height > g_Player.size.top)
 		{
 			--g_Player.lives;
 			arrinvader[i].InvaderProjectile.isActive = false;
-			UpdateScoreText();
+			std::cout << "Hit! Lives left: " << g_Player.lives << '\n';
 		}
 	}
 
@@ -339,42 +367,18 @@ void UpdatePlayer()
 {
 	if (g_InputSystem.keyleft)
 	{
-		if (g_Player.pos.x > g_BeginBorder)
+		if (g_Player.size.left > g_BeginBorder)
 		{
-			g_Player.pos.x -= g_Player.movementSpeed;
+			g_Player.size.left -= g_Player.movementSpeed;
 		}
 	}
 	if (g_InputSystem.keyright)
 	{
-		if (g_Player.pos.x < g_EndBorder)
+		if (g_Player.size.left < g_EndBorder)
 		{
-			g_Player.pos.x += g_Player.movementSpeed;
+			g_Player.size.left += g_Player.movementSpeed;
 		}
 	}
-}
-void InitialiseInvaderProjectile()
-{
-	int xOffset{ 11 };
-	int yOffset{ 5 };
-
-	for (int i{ 0 }; i < g_InvaderSquidListSize; i++)
-	{
-		arrInvaderSquid[i].InvaderProjectile.size = Rectf{ arrInvaderSquid[i].hitbox.left + xOffset, arrInvaderSquid[i].hitbox.top + yOffset, 3, 20 };
-		arrInvaderSquid[i].InvaderProjectile.speed = 700;
-		arrInvaderSquid[i].InvaderProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
-	}
-
-	for (int i{ 0 }; i < g_InvaderSize; i++)
-	{
-
-		arrInvaderCrab[i].InvaderProjectile.size = Rectf{ arrInvaderCrab[i].hitbox.left + xOffset, arrInvaderCrab[i].hitbox.top + yOffset, 3, 20 };
-		arrInvaderCrab[i].InvaderProjectile.speed = 700;
-		arrInvaderCrab[i].InvaderProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
-
-		arrInvaderOctopus[i].InvaderProjectile.size = Rectf{ arrInvaderOctopus[i].hitbox.left + xOffset, arrInvaderOctopus[i].hitbox.top + yOffset, 3, 20 };
-		arrInvaderOctopus[i].InvaderProjectile.speed = 700;
-		arrInvaderOctopus[i].InvaderProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
-	};
 }
 
 void DrawLivesCounter()
@@ -384,9 +388,9 @@ void DrawLivesCounter()
 
 void InitialisePlayerProjectile()
 {
-	int xOffset{ 11 };
-	int yOffset{ 18 };
-	g_Player.playerProjectile.size = Rectf{ g_Player.pos.x + xOffset, g_Player.pos.y - yOffset, 3, 20 };
+	int xOffset{ 18 };
+	int yOffset{ 22 };
+	g_Player.playerProjectile.size = Rectf{g_Player.size.left + xOffset, g_Player.size.top - yOffset, 3, 20 };
 	g_Player.playerProjectile.speed = 700;
 	g_Player.playerProjectile.white = Color4f{ 1.f,1.f,1.f,1.f };
 
@@ -541,17 +545,17 @@ void DrawBunker()
 		}
 	}
 }
-void BunkerCollision()
+void CheckBunkerHit(Projectile& projectile)
 {
 	for (int i{ 0 }; i < g_BunkerAmount; i++)
 	{
-		if (g_Player.playerProjectile.isActive && g_arrBunker[i].isActive
-			&& g_Player.playerProjectile.size.left < g_arrBunker[i].size.left + g_arrBunker[i].size.width 
-			&& g_Player.playerProjectile.size.left + g_Player.playerProjectile.size.width > g_arrBunker[i].size.left
-			&& g_Player.playerProjectile.size.top < g_arrBunker[i].size.top + g_arrBunker[i].size.height 
-			&& g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height > g_arrBunker[i].size.top)
+		if (projectile.isActive && g_arrBunker[i].isActive
+			&& projectile.size.left < g_arrBunker[i].size.left + g_arrBunker[i].size.width
+			&& projectile.size.left + projectile.size.width > g_arrBunker[i].size.left
+			&& projectile.size.top < g_arrBunker[i].size.top + g_arrBunker[i].size.height
+			&& projectile.size.top + projectile.size.height > g_arrBunker[i].size.top)
 		{
-			g_Player.playerProjectile.isActive = false;
+			projectile.isActive = false;
 			g_arrBunker[i].Durability--;
 			if (g_arrBunker[i].Durability <= 0)
 			{
@@ -559,8 +563,23 @@ void BunkerCollision()
 			}
 		}
 	}
-	
 }
+
+void BunkerCollision()
+{
+	CheckBunkerHit(g_Player.playerProjectile);
+
+	for (int i{ 0 }; i < g_InvaderSquidListSize; i++)
+	{
+		CheckBunkerHit(arrInvaderSquid[i].InvaderProjectile);
+	}
+	for (int i{ 0 }; i < g_InvaderSize; i++)
+	{
+		CheckBunkerHit(arrInvaderCrab[i].InvaderProjectile);
+		CheckBunkerHit(arrInvaderOctopus[i].InvaderProjectile);
+	}
+}
+
 void DrawGameOverText()
 {
 	DrawTexture(g_GameOverText, Point2f{ g_WindowWidth / 3, 120.f });
@@ -569,9 +588,9 @@ void GameOver()
 {
 	for (int i{}; i < g_InvaderSize; i++)
 	{
-		if(arrInvaderSquid[i].isActive && arrInvaderSquid[i].hitbox.top >= g_Player.pos.y - g_Player.height * g_Player.scale 
-			|| arrInvaderOctopus[i].isActive && arrInvaderOctopus[i].hitbox.top >= g_Player.pos.y - g_Player.height * g_Player.scale
-			|| arrInvaderCrab[i].isActive && arrInvaderCrab[i].hitbox.top >= g_Player.pos.y - g_Player.height * g_Player.scale)
+		if(arrInvaderSquid[i].isActive && arrInvaderSquid[i].hitbox.top >= g_Player.size.top - g_Player.size.height * g_Player.scale 
+			|| arrInvaderOctopus[i].isActive && arrInvaderOctopus[i].hitbox.top >= g_Player.size.top - g_Player.size.height * g_Player.scale
+			|| arrInvaderCrab[i].isActive && arrInvaderCrab[i].hitbox.top >= g_Player.size.top - g_Player.size.height * g_Player.scale)
 		{
 			g_GameOver = true;
 		}
@@ -588,5 +607,25 @@ void DrawGreenBar()
 {
 	SetColor(0.f, 1.f, 0.f);
 	FillRect(0, g_LowerBorder, g_WindowWidth, 2);
+}
+void GameReset()
+{
+	int winnerPoints{ 100 };
+	float increasedMovementspeed{ 0.1f };
+	for (int i{ 0 }; i < g_InvaderSize; i++)
+	{
+		if (arrInvaderSquid[i].isActive ||
+			arrInvaderCrab[i].isActive ||
+			arrInvaderOctopus[i].isActive)
+		{
+			return;
+		}
+		
+	}
+	g_GameScore += winnerPoints;
+	g_MovementSpeedInvaders += increasedMovementspeed;
+		InitialiseInvaders();
+
+		
 }
 #pragma endregion

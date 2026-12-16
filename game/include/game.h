@@ -29,11 +29,9 @@ struct Projectile
 struct Player
 {
 	Texture image;
-	Point2f pos;
+	Rectf size;
 	Projectile playerProjectile;
 	float movementSpeed;
-	float width;
-	float height;
 	float scale;
 	int lives;
 };
@@ -73,13 +71,16 @@ Texture g_imgBunker{};
 //invaders variables
 const int g_InvaderSize{ 22 };
 const int g_InvaderSquidListSize{ 11 };
-float g_MovementSpeedInvaders{ 0.1f };
+float g_MovementSpeedInvaders{ 0.4f };
 Texture g_Octopus{};
 Texture g_Crab{};
 Texture g_Squid{};
 Invaders arrInvaderSquid[g_InvaderSquidListSize]{ };
 Invaders arrInvaderCrab[g_InvaderSize]{ };
 Invaders arrInvaderOctopus[g_InvaderSize]{ };
+//invader shooting
+float g_InvaderShootTimer{ 0.f };
+const float g_InvaderShootInterval{ 1.f };
 //projectiles
 float g_UpperBorder{ 0.f };
 float g_LowerBorder{ g_WindowHeight -50 };
@@ -115,6 +116,7 @@ void DrawPlayer();
 void UpdatePlayer();
 void DrawGreenBar();
 void DrawLivesCounter();
+void PlayerCollision(Invaders arrinvader[], int size);
 //image functions
 void InitImage();
 void DeleteImage();
@@ -130,7 +132,8 @@ void DrawInvaders();
 bool InvadersTouchesEdge(const Invaders& invaders);
 void UpdateInvaders();
 void InvaderCollision(Invaders arrinvader[]);
-void InitialiseInvaderProjectile();
+//void InitialiseInvaderProjectile();
+void InvaderShoot(float elapsedSec);
 
 //projectle functions 
 void InitialisePlayerProjectile();
@@ -141,9 +144,13 @@ void UpdateProjectle(float elapsedSec, Projectile& projectile, bool goesDown);
 void InitialiseBunker();
 void DrawBunker();
 void BunkerCollision();
+void CheckBunkerHit(Projectile& projectile);
 
 // Game-Over functions
 void GameOver();
 void InitGameOverText();
 void DrawGameOverText();
+
+//Game reset function
+void GameReset();
 #pragma endregion
