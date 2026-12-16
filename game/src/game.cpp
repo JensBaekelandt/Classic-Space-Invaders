@@ -357,12 +357,17 @@ void DrawPlayer()
 
 void PlayerCollision(Invaders arrinvader[], int size)
 {
+	//g_Player.playerProjectile.isActive&& arrinvader[i].isActive
+	//	&& g_Player.playerProjectile.size.left < arrinvader[i].hitbox.left + arrinvader[i].hitbox.width
+	//	&& g_Player.playerProjectile.size.left + g_Player.playerProjectile.size.width > arrinvader[i].hitbox.left
+	//	&& g_Player.playerProjectile.size.top < arrinvader[i].hitbox.top + arrinvader[i].hitbox.height
+	//	&& g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height > arrinvader[i].hitbox.top
 	for (int i{ 0 }; i < size; i++)
 	{
 		if (arrinvader[i].InvaderProjectile.isActive
-			&& arrinvader[i].InvaderProjectile.size.left < g_Player.size.left + g_Player.size.width
+			&& arrinvader[i].InvaderProjectile.size.left < g_Player.size.left + g_Player.size.width * g_Player.scale
 			&& arrinvader[i].InvaderProjectile.size.left + arrinvader[i].InvaderProjectile.size.width > g_Player.size.left
-			&& arrinvader[i].InvaderProjectile.size.top < g_Player.size.top + g_Player.size.height
+			&& arrinvader[i].InvaderProjectile.size.top < g_Player.size.top + g_Player.size.height * g_Player.scale
 			&& arrinvader[i].InvaderProjectile.size.top + arrinvader[i].InvaderProjectile.size.height > g_Player.size.top)
 		{
 			--g_Player.lives;
