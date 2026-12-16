@@ -46,6 +46,7 @@ struct Invaders
 	bool isActive;
 	int score;
 };
+
 struct InputSystem
 {
 	bool keydown;
@@ -75,9 +76,13 @@ float g_MovementSpeedInvaders{ 0.1f };
 Texture g_Octopus{};
 Texture g_Crab{};
 Texture g_Squid{};
+Texture g_ImgUfo{};
 Invaders arrInvaderSquid[g_InvaderSquidListSize]{ };
 Invaders arrInvaderCrab[g_InvaderSize]{ };
 Invaders arrInvaderOctopus[g_InvaderSize]{ };
+//ufo variables
+Invaders g_Ufo{};
+float g_UfoSpawnTimer{};
 //invader shooting
 float g_InvaderShootTimer{ 0.f };
 const float g_InvaderShootInterval{ 1.f };
@@ -138,6 +143,11 @@ void UpdateInvaders();
 void InvaderCollision(Invaders arrinvader[], int size);
 void InvaderShoot(float elapsedSec);
 
+void InitialiseUfo();
+void DrawUfo();
+void UpdateUfoSpawn(float elapsedSec);
+void UpdateUfoMovement();
+void UfoCollision();
 //projectle functions 
 void InitialisePlayerProjectile();
 void DrawProjectile(Projectile& projectile);
