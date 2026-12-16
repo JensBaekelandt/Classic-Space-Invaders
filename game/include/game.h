@@ -73,6 +73,7 @@ Texture g_imgBunker{};
 const int g_InvaderSize{ 22 };
 const int g_InvaderSquidListSize{ 11 };
 float g_MovementSpeedInvaders{ 0.1f };
+float g_RemovedMovementspeed{ 0.2f };
 Texture g_Octopus{};
 Texture g_Crab{};
 Texture g_Squid{};
