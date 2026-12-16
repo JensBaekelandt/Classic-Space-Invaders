@@ -88,6 +88,9 @@ float g_LowerBorder{ g_WindowHeight -50 };
 int g_GameScore{ 0 };
 Texture g_TextScore{};
 Texture g_NumberScore{};
+//level
+int g_GameLevel{ 1 };
+Texture g_TextLevel{};
 
 //game-over
 Texture g_GameOverText{};
@@ -132,7 +135,7 @@ void InitialiseInvaders();
 void DrawInvaders();
 bool InvadersTouchesEdge(const Invaders& invaders);
 void UpdateInvaders();
-void InvaderCollision(Invaders arrinvader[]);
+void InvaderCollision(Invaders arrinvader[], int size);
 void InvaderShoot(float elapsedSec);
 
 //projectle functions 
@@ -153,4 +156,9 @@ void DrawGameOverText();
 
 //Game reset function
 void GameReset();
+
+//Level
+void DrawLevelCounter();
+void UpdateLevelCounter();
+
 #pragma endregion

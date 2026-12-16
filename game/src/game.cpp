@@ -45,6 +45,7 @@ void Draw()
 	}
 	DrawGreenBar();
 	DrawLivesCounter();
+	DrawLevelCounter();
 }
 
 // Handle gameplay, movement and collisions here.
@@ -67,9 +68,9 @@ void Update(float elapsedSec)
 
 		//checking collision
 		BunkerCollision();
-		InvaderCollision(arrInvaderSquid);
-		InvaderCollision(arrInvaderCrab);
-		InvaderCollision(arrInvaderOctopus);
+		InvaderCollision(arrInvaderSquid, g_InvaderSquidListSize);
+		InvaderCollision(arrInvaderCrab, g_InvaderSize);
+		InvaderCollision(arrInvaderOctopus, g_InvaderSize);
 
 		PlayerCollision(arrInvaderSquid, g_InvaderSquidListSize);
 		PlayerCollision(arrInvaderCrab, g_InvaderSize);
@@ -280,9 +281,10 @@ void UpdateInvaders()
 		g_MovementSpeedInvaders = -g_MovementSpeedInvaders;
 	}
 }
-void InvaderCollision(Invaders arrinvader[])
+void InvaderCollision(Invaders arrinvader[], int size)
 {
-	for (int i{ 0 }; i < g_InvaderSize; i++)
+	float addedSpeed{  0.4f / 55 };
+	for (int i{ 0 }; i < size; i++)
 	{
 		if (g_Player.playerProjectile.isActive && arrinvader[i].isActive
 			&& g_Player.playerProjectile.size.left < arrinvader[i].hitbox.left + arrinvader[i].hitbox.width
@@ -294,6 +296,14 @@ void InvaderCollision(Invaders arrinvader[])
 			g_Player.playerProjectile.isActive = false;
 			arrinvader[i].isActive = false;
 			UpdateScoreText();
+			if (g_MovementSpeedInvaders < 0)
+			{
+				g_MovementSpeedInvaders -= addedSpeed;
+			}
+			else
+			{
+				g_MovementSpeedInvaders += addedSpeed;
+			}
 		}
 	}
 
@@ -506,6 +516,13 @@ void InitText()
 	{
 		std::cout << "Can not find the Space Invaders text font \n";
 	}
+	//level
+	textLoaded = TextureFromString("Level " + std::to_string(g_GameLevel), "space-invaders-full-version.otf", 18, Color4f{1.f, 1.f, 1.f, 1.f}, g_TextLevel);
+	if (!textLoaded)
+	{
+		std::cout << "Can not find the Space Invaders text font \n";
+	}
+
 	
 }
 void DrawScoreText()
@@ -627,7 +644,9 @@ void DrawGreenBar()
 void GameReset()
 {
 	int winnerPoints{ 100 };
+	float removedMovementspeed{ 0.4f };
 	float increasedMovementspeed{ 0.1f };
+
 	for (int i{ 0 }; i < g_InvaderSquidListSize; i++)
 	{
 		if (arrInvaderSquid[i].isActive)
@@ -647,9 +666,23 @@ void GameReset()
 	}
 	g_MovementSpeedInvaders = abs(g_MovementSpeedInvaders);
 	g_GameScore += winnerPoints;
+	g_MovementSpeedInvaders -= removedMovementspeed;
 	g_MovementSpeedInvaders += increasedMovementspeed;
-		InitialiseInvaders();
+	InitialiseInvaders();
+
+	++g_GameLevel;
+	UpdateLevelCounter();
 
 		
+}
+
+void DrawLevelCounter()
+{
+	DrawTexture(g_TextLevel, Point2f{ g_WindowWidth / 1.33f, g_WindowHeight - 40 });
+}
+void UpdateLevelCounter()
+{
+	DeleteTexture(g_TextLevel);
+	TextureFromString("Level " + std::to_string(g_GameLevel), "space-invaders-full-version.otf", 18, Color4f{1.f, 1.f, 1.f, 1.f}, g_TextLevel);
 }
 #pragma endregion
