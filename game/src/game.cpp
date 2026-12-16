@@ -81,8 +81,8 @@ void Update(float elapsedSec)
 		//Updating Invader's positions
 		UpdateInvaders();
 
-		//updqt Invader's projectilles
-		//InvaderShoot(elapsedSec);
+		//update Invader's projectilles
+		InvaderShoot(elapsedSec);
 
 		//checking if the player lost
 		GameOver();
@@ -357,7 +357,7 @@ void DrawPlayer()
 
 void PlayerCollision(Invaders arrinvader[], int size)
 {
-	for (int i{ 0 }; i < g_InvaderSize; i++)
+	for (int i{ 0 }; i < size; i++)
 	{
 		if (arrinvader[i].InvaderProjectile.isActive
 			&& arrinvader[i].InvaderProjectile.size.left < g_Player.size.left + g_Player.size.width

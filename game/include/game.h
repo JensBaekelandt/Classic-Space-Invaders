@@ -132,7 +132,6 @@ void DrawInvaders();
 bool InvadersTouchesEdge(const Invaders& invaders);
 void UpdateInvaders();
 void InvaderCollision(Invaders arrinvader[]);
-//void InitialiseInvaderProjectile();
 void InvaderShoot(float elapsedSec);
 
 //projectle functions 
