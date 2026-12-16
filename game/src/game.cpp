@@ -82,7 +82,7 @@ void Update(float elapsedSec)
 		UpdateInvaders();
 
 		//updqt Invader's projectilles
-		InvaderShoot(elapsedSec);
+		//InvaderShoot(elapsedSec);
 
 		//checking if the player lost
 		GameOver();
@@ -245,14 +245,22 @@ bool InvadersTouchesEdge(const Invaders& invaders)
 void UpdateInvaders()
 {
 	bool hitEdge{ false };
-	for (int i = 0; i < g_InvaderSize; i++)
+
+	for (int i = 0; i < g_InvaderSquidListSize; i++)
 	{
 		arrInvaderSquid[i].hitbox.left += g_MovementSpeedInvaders;
-		arrInvaderCrab[i].hitbox.left += g_MovementSpeedInvaders;
-		arrInvaderOctopus[i].hitbox.left += g_MovementSpeedInvaders;
 
-		if (InvadersTouchesEdge(arrInvaderSquid[i]) ||
-			InvadersTouchesEdge(arrInvaderCrab[i]) ||
+		if (InvadersTouchesEdge(arrInvaderSquid[i]))
+		{
+			hitEdge = true;
+		}
+	}
+	for (int i = 0; i < g_InvaderSize; i++)
+	{
+		arrInvaderOctopus[i].hitbox.left += g_MovementSpeedInvaders;
+		arrInvaderCrab[i].hitbox.left += g_MovementSpeedInvaders;
+
+		if (InvadersTouchesEdge(arrInvaderCrab[i]) ||
 			InvadersTouchesEdge(arrInvaderOctopus[i]))
 		{
 			hitEdge = true;
@@ -260,9 +268,12 @@ void UpdateInvaders()
 	}
 	if (hitEdge)
 	{
-		for (int i = 0; i < g_InvaderSize; i++)
+		for (int i = 0; i < g_InvaderSquidListSize; i++)
 		{
 			arrInvaderSquid[i].hitbox.top += 22;
+		}
+		for (int i = 0; i < g_InvaderSize; i++)
+		{
 			arrInvaderCrab[i].hitbox.top += 22;
 			arrInvaderOctopus[i].hitbox.top += 22;
 		}
@@ -331,7 +342,7 @@ void InitialisePlayer()
 	g_Player.lives = 3;
 	g_Player.size.left = g_WindowWidth / 2;
 	g_Player.size.top = g_WindowHeight - playerOffset;
-	g_Player.movementSpeed = 1;
+	g_Player.movementSpeed = 2;
 	g_Player.size.height = 257;
 	g_Player.size.width = 415;
 	g_Player.scale = 0.1f;
@@ -612,16 +623,24 @@ void GameReset()
 {
 	int winnerPoints{ 100 };
 	float increasedMovementspeed{ 0.1f };
+	for (int i{ 0 }; i < g_InvaderSquidListSize; i++)
+	{
+		if (arrInvaderSquid[i].isActive)
+		{
+			return;
+		}
+
+	}
 	for (int i{ 0 }; i < g_InvaderSize; i++)
 	{
 		if (arrInvaderSquid[i].isActive ||
-			arrInvaderCrab[i].isActive ||
-			arrInvaderOctopus[i].isActive)
+			arrInvaderCrab[i].isActive)
 		{
 			return;
 		}
 		
 	}
+	g_MovementSpeedInvaders = abs(g_MovementSpeedInvaders);
 	g_GameScore += winnerPoints;
 	g_MovementSpeedInvaders += increasedMovementspeed;
 		InitialiseInvaders();
