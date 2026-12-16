@@ -488,6 +488,10 @@ void DeleteImage()
 	DeleteTexture(g_NumberScore);
 	DeleteTexture(g_GameOverText);
 	DeleteTexture(g_PlayerLivesText);
+	DeleteTexture(g_TextLevel);
+	DeleteTexture(g_Octopus);
+	DeleteTexture(g_Crab);
+	DeleteTexture(g_Squid);
 }
 
 void InitText()
@@ -564,7 +568,7 @@ void InitialiseBunker()
 		g_arrBunker[i].size.width  = bunkerSize.width / 6;
 		g_arrBunker[i].size.height = bunkerSize.height / 6;
 		g_arrBunker[i].isActive = true;
-		g_arrBunker[i].Durability = 4;
+		g_arrBunker[i].Durability = 8;
 	}
 }
 void DrawBunker()
