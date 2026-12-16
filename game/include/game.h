@@ -116,6 +116,7 @@ void DrawPlayer();
 void UpdatePlayer();
 void DrawGreenBar();
 void DrawLivesCounter();
+void UpdateLivesCounter();
 void PlayerCollision(Invaders arrinvader[], int size);
 //image functions
 void InitImage();
