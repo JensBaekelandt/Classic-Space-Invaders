@@ -18,6 +18,7 @@ void Start()
 	InitText();
 	InitialiseBunker();
 	InitialiseInvaders();
+	InitialiseUfo();
 }
 
 // Draw your game objects here.
@@ -27,6 +28,7 @@ void Draw()
 	//Drawing the GameElements 
 	DrawPlayer();
 	DrawInvaders();
+	DrawUfo();
 	DrawBunker();
 	DrawScoreText();
 	//Check if it's possible to launch a projectile
@@ -45,8 +47,15 @@ void Draw()
 	}
 	DrawGreenBar();
 	DrawLivesCounter();
+	if (g_GameOver) 
+	{
+		DrawGameOverText();
+	}
 	DrawLevelCounter();
 }
+
+	
+
 
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
@@ -76,12 +85,18 @@ void Update(float elapsedSec)
 		PlayerCollision(arrInvaderCrab, g_InvaderSize);
 		PlayerCollision(arrInvaderOctopus, g_InvaderSize);
 
+		UfoCollision();
 		//Updating player's position
 		UpdatePlayer();
 
 		//Updating Invader's positions
 		UpdateInvaders();
-
+		//updating ufo's positions
+		UpdateUfoSpawn(elapsedSec);
+		if (g_Ufo.isActive)
+		{
+			UpdateUfoMovement();
+		}
 		//update Invader's projectilles
 		InvaderShoot(elapsedSec);
 
@@ -161,7 +176,7 @@ void InitialiseInvaders()
 {
 	const float scaleInvaders{ 32.f };
 	const int spaceBetweenInvaders{ 44 };
-	const int topStartInvaders{ 66 };
+	const int topStartInvaders{ 132 };
 
 	for (int i = 0; i < g_InvaderSquidListSize; i++)
 	{
@@ -345,6 +360,72 @@ void InvaderShoot(float elapsedSec)
 	shooter.InvaderProjectile.isActive = true;
 }
 
+void InitialiseUfo()
+{
+	const float size{ 600.f };
+	const int xPosition{ 0 };
+	const int yPosition{ 66 };
+	const int score{ 50 };
+	g_Ufo.hitbox.left = xPosition;
+	g_Ufo.hitbox.top = yPosition;
+	g_Ufo.hitbox.width = size;
+	g_Ufo.hitbox.height = size;
+	g_Ufo.image = g_ImgUfo;
+	g_Ufo.score = score;
+	g_Ufo.scale = 0.08f;
+}
+
+void DrawUfo()
+{
+	if (g_Ufo.isActive)
+	{
+		Rectf ufoBounds{ g_Ufo.hitbox.left, g_Ufo.hitbox.top, g_Ufo.hitbox.width * g_Ufo.scale, g_Ufo.hitbox.height * g_Ufo.scale };
+		SetColor(1.f, 0.f, 0.f);
+		DrawTexture(g_Ufo.image, ufoBounds);
+	}
+}
+
+void UpdateUfoSpawn(float elapsedSec)
+{
+	if (!g_Ufo.isActive)
+	{
+		g_UfoSpawnTimer += elapsedSec;
+	}
+	
+
+	if (g_UfoSpawnTimer >= 20)
+	{
+		InitialiseUfo();
+		g_Ufo.isActive = true;
+		g_UfoSpawnTimer = 0;
+	}
+	
+	if (g_Ufo.isActive && g_Ufo.hitbox.left + g_Ufo.hitbox.width * g_Ufo.scale >= g_WindowWidth)
+	{
+		g_Ufo.isActive = false;
+		
+	}
+
+}
+void UpdateUfoMovement()
+{
+	g_Ufo.hitbox.left++;
+}
+
+void UfoCollision()
+{
+	if (g_Player.playerProjectile.isActive && g_Ufo.isActive
+		&& g_Player.playerProjectile.size.left < g_Ufo.hitbox.left + g_Ufo.hitbox.width * g_Ufo.scale
+		&& g_Player.playerProjectile.size.left + g_Player.playerProjectile.size.width > g_Ufo.hitbox.left
+		&& g_Player.playerProjectile.size.top < g_Ufo.hitbox.top + g_Ufo.hitbox.height * g_Ufo.scale
+		&& g_Player.playerProjectile.size.top + g_Player.playerProjectile.size.height > g_Ufo.hitbox.top)
+	{
+		g_GameScore += g_Ufo.score;
+		g_Player.playerProjectile.isActive = false;
+		g_Ufo.isActive = false;
+		UpdateScoreText();
+	}
+}
 void InitialisePlayer()
 {
 	int playerOffset{ 100 };
@@ -352,7 +433,7 @@ void InitialisePlayer()
 	g_Player.lives = 3;
 	g_Player.size.left = g_WindowWidth / 2;
 	g_Player.size.top = g_WindowHeight - playerOffset;
-	g_Player.movementSpeed = 2;
+	g_Player.movementSpeed = 1;
 	g_Player.size.height = 257;
 	g_Player.size.width = 415;
 	g_Player.scale = 0.1f;
@@ -478,12 +559,21 @@ void InitImage()
 	{
 		std::cout << "Can not find the InvaderOctopus texture \n";
 	}
+	imageLoaded = TextureFromFile("Ufo.png", g_ImgUfo);
+	if (!imageLoaded)
+	{
+		std::cout << "Can not find the InvaderOctopus texture \n";
+	}
 }
 
 void DeleteImage()
 {
 	DeleteTexture(g_Player.image);
 	DeleteTexture(g_imgBunker);
+	DeleteTexture(g_Octopus);
+	DeleteTexture(g_Crab);
+	DeleteTexture(g_Squid);
+	DeleteTexture(g_ImgUfo);
 	DeleteTexture(g_TextScore);
 	DeleteTexture(g_NumberScore);
 	DeleteTexture(g_GameOverText);
