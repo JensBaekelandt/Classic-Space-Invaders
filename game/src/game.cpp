@@ -360,14 +360,14 @@ void PlayerCollision(Invaders arrinvader[], int size)
 	for (int i{ 0 }; i < size; i++)
 	{
 		if (arrinvader[i].InvaderProjectile.isActive
-			&& arrinvader[i].InvaderProjectile.size.left < g_Player.size.left + g_Player.size.width
+			&& arrinvader[i].InvaderProjectile.size.left < g_Player.size.left + g_Player.size.width * g_Player.scale
 			&& arrinvader[i].InvaderProjectile.size.left + arrinvader[i].InvaderProjectile.size.width > g_Player.size.left
-			&& arrinvader[i].InvaderProjectile.size.top < g_Player.size.top + g_Player.size.height
+			&& arrinvader[i].InvaderProjectile.size.top < g_Player.size.top + g_Player.size.height * g_Player.scale
 			&& arrinvader[i].InvaderProjectile.size.top + arrinvader[i].InvaderProjectile.size.height > g_Player.size.top)
 		{
 			--g_Player.lives;
 			arrinvader[i].InvaderProjectile.isActive = false;
-			std::cout << "Hit! Lives left: " << g_Player.lives << '\n';
+			UpdateLivesCounter();
 		}
 	}
 
@@ -396,7 +396,11 @@ void DrawLivesCounter()
 {
 	DrawTexture(g_PlayerLivesText, Point2f{ g_WindowWidth / 30, g_WindowHeight - 40 });
 }
-
+void UpdateLivesCounter()
+{
+	DeleteTexture(g_PlayerLivesText);
+	TextureFromString(std::to_string(g_Player.lives), "space-invaders-full-version.otf", 18, Color4f{ 1.f, 1.f, 1.f, 1.f }, g_PlayerLivesText);
+}
 void InitialisePlayerProjectile()
 {
 	int xOffset{ 18 };
@@ -496,6 +500,7 @@ void InitText()
 	{
 		std::cout << "Can not find the Space Invaders text font \n";
 	}
+	//player lives
 	textLoaded = TextureFromString(std::to_string(g_Player.lives), "space-invaders-full-version.otf", 18, Color4f{ 1.f, 1.f, 1.f, 1.f }, g_PlayerLivesText);
 	if (!textLoaded)
 	{
